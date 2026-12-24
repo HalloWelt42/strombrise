@@ -4,6 +4,8 @@ Woher kommt gerade der Strom? Strombrise zeigt es auf einer lebendigen Karte, zu
 
 **https://hallowelt42.github.io/strombrise/**
 
+Alles Wichtige in zwei Minuten: [Strombrise im Video](https://www.youtube.com/watch?v=_dI3KzbgGkQ)
+
 ![Die Karte mit Windparks, Solarparks, Kraftwerken und Stromhandel](docs/karte.jpg)
 
 ## Was es kann
