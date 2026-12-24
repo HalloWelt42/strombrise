@@ -142,6 +142,8 @@ export class Daten {
       this.feld = new Wetterfeld(await ladeWetter());
       return;
     }
-    this.bilder = { ...this.bilder, [name]: await BILDER[name]() };
+    // erst laden, dann eintragen: Währenddessen können andere Ebenen fertig geworden sein
+    const folge = await BILDER[name]();
+    this.bilder = { ...this.bilder, [name]: folge };
   }
 }

@@ -16,7 +16,7 @@
     if (zustand.daten.laedt.has("blitze") && !zustand.daten.bilder.blitze) return wort("Blitze werden geladen");
     if (zustand.daten.fehlt.has("blitze")) return wort("Blitzdaten fehlen gerade");
     const bild = blitzbildZu(zustand.daten.bilder.blitze, zustand.ms);
-    if (!bild) return wort("Blitze gibt es für die letzte Stunde");
+    if (!bild) return wort("Blitze gibt es für die letzten 2 Stunden");
     return wort(bild.werte.some((w) => w > 0) ? "Blitze in den letzten 5 Minuten" : "Zurzeit keine Blitze");
   }
 
