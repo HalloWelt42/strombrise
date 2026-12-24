@@ -1,0 +1,457 @@
+/* Schnittzeichnungen */
+.szene {
+  --kante: #0a1622;
+}
+:root[data-thema="hell"] .szene {
+  --kante: #34495c;
+}
+.szene .k {
+  stroke: var(--kante);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.szene .duenn {
+  stroke-width: 1;
+  stroke-opacity: 0.7;
+}
+.szene :is(.rohr, .r-dampf, .r-wasser, .r-warm, .r-rauch, .r-gas, .r-luft, .r-kohle, .r-oel, .r-brei) {
+  fill: none;
+  stroke-linejoin: round;
+}
+.rohr {
+  stroke: var(--kante);
+}
+.r-dampf {
+  stroke: #c9d8e4;
+}
+.r-wasser {
+  stroke: #2c9fd3;
+}
+.r-warm {
+  stroke: #e0482c;
+}
+.r-rauch {
+  stroke: #75828e;
+}
+.r-gas {
+  stroke: #e0b02a;
+}
+.r-luft {
+  stroke: #9fc7e2;
+}
+.r-kohle {
+  stroke: #39424a;
+}
+.r-oel {
+  stroke: #7a5230;
+}
+.r-brei {
+  stroke: #7f7338;
+}
+.szene .lauf.lauf {
+  stroke: #fff;
+  stroke-opacity: 0.75;
+  stroke-dasharray: 9 17;
+  animation: lauf 1.1s linear infinite;
+}
+.szene .r-dampf.lauf.lauf {
+  stroke: #5d7d96;
+}
+@keyframes lauf {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+.draht {
+  fill: none;
+  stroke: var(--kante);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+.strom {
+  fill: none;
+  stroke: #ffc62e;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-dasharray: 14 6;
+  animation: strom 0.5s linear infinite;
+}
+@keyframes strom {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+.mast {
+  fill: none;
+  stroke: #a9b9c6;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+:root[data-thema="hell"] .mast {
+  stroke: #52667a;
+}
+.rasen {
+  stroke: #5f9a4a;
+  stroke-width: 5;
+}
+.fuge {
+  fill: none;
+  stroke: #33424f;
+  stroke-opacity: 0.6;
+  stroke-width: 2;
+}
+.rechen {
+  stroke: #e8eef2;
+  stroke-width: 3;
+}
+.schaufeln {
+  stroke: #dbe5ec;
+  stroke-dasharray: 5 7;
+  animation: schaufel 0.5s linear infinite;
+}
+@keyframes schaufel {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+.wicklung {
+  stroke: #e0893f;
+  stroke-width: 9;
+  stroke-dasharray: 5 3;
+  animation: schaufel2 0.6s linear infinite;
+}
+@keyframes schaufel2 {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+.schlangen {
+  fill: none;
+  stroke: #0e1b27;
+  stroke-width: 10;
+  stroke-linejoin: round;
+}
+.schlangen.dampfend {
+  stroke: #6cc6ef;
+  stroke-width: 6;
+  stroke-dasharray: 16 5;
+  animation: lauf 1.2s linear infinite;
+}
+.fahne circle {
+  fill: #e9f0f5;
+  opacity: 0.8;
+}
+.fahne {
+  animation: fahne 6s ease-in-out infinite alternate;
+}
+@keyframes fahne {
+  to {
+    translate: 7px -3px;
+  }
+}
+:root[data-thema="hell"] .fahne circle {
+  fill: #b9c7d2;
+}
+.flamme {
+  transform-origin: 0 0;
+  animation: flamme 0.7s ease-in-out infinite alternate;
+}
+@keyframes flamme {
+  to {
+    transform: scale(1.06, 1.16);
+  }
+}
+.rotor {
+  animation: dreh 5s linear infinite;
+}
+.zahnrad {
+  animation: dreh 5s linear infinite;
+}
+.zahnrad.schnell {
+  animation: dreh 1.1s linear infinite reverse;
+}
+@keyframes dreh {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.szene .zacken.zacken {
+  stroke-width: 7;
+  stroke-dasharray: 6 5;
+  stroke: #c5d0d9;
+}
+.messer {
+  animation: messer 1s linear infinite alternate;
+}
+@keyframes messer {
+  to {
+    transform: scaleX(0.45);
+  }
+}
+.lupe {
+  stroke: var(--leise);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+  opacity: 0.7;
+  fill: none;
+}
+.strahlen path {
+  stroke: #ffc22e;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.licht {
+  stroke: #ffc62e;
+  stroke-width: 3.5;
+  stroke-dasharray: 12 8;
+  animation: strom 0.8s linear infinite;
+}
+:root[data-thema="hell"] .licht {
+  stroke: #e39600;
+}
+.modul {
+  stroke: #2f6bb0;
+  stroke-width: 7;
+}
+.grenze {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+.elektron circle {
+  fill: #e6f4ff;
+  stroke: #0a1622;
+  stroke-width: 1.5;
+}
+.elektron path {
+  stroke: #0a1622;
+  stroke-width: 2.4;
+}
+.elektron {
+  animation: hinauf 2.4s linear infinite;
+}
+@keyframes hinauf {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-58px);
+    opacity: 0;
+  }
+}
+.loch circle {
+  fill: none;
+  stroke: #ffd4c2;
+  stroke-width: 2.4;
+}
+.loch {
+  animation: hinab 2.4s linear infinite;
+}
+@keyframes hinab {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(76px);
+    opacity: 0;
+  }
+}
+.welle1 {
+  fill: none;
+  stroke: #ffc62e;
+  stroke-width: 3;
+}
+.kolben {
+  animation: kolben 0.9s ease-in-out infinite alternate;
+}
+@keyframes kolben {
+  from {
+    transform: translateY(-8px);
+  }
+  to {
+    transform: translateY(24px);
+  }
+}
+.kolben.klein {
+  animation-name: kolbenklein;
+}
+@keyframes kolbenklein {
+  from {
+    transform: translateY(-5px);
+  }
+  to {
+    transform: translateY(15px);
+  }
+}
+.zuend {
+  animation: zuend 1.8s linear infinite;
+}
+.z1 {
+  animation-delay: -0.9s;
+}
+@keyframes zuend {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+.kran {
+  animation: kran 7s ease-in-out infinite alternate;
+}
+@keyframes kran {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(56px);
+  }
+}
+.rost {
+  stroke: #2c3843;
+  stroke-width: 9;
+  stroke-dasharray: 12 3;
+}
+.regen {
+  stroke: #2c9fd3;
+  stroke-width: 3;
+  stroke-dasharray: 3 7;
+  animation: regen 0.6s linear infinite;
+}
+@keyframes regen {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+.ruehrer {
+  animation: ruehrer 2s ease-in-out infinite alternate;
+}
+@keyframes ruehrer {
+  to {
+    transform: scaleX(0.45);
+  }
+}
+.blase {
+  fill: #d9e8a0;
+  animation: blase 2.4s linear infinite;
+}
+@keyframes blase {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(-66px);
+    opacity: 0;
+  }
+}
+.halme {
+  stroke: #55702a;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.spiegel {
+  stroke: #9a7550;
+  stroke-width: 3;
+}
+.spiegel.gruen {
+  stroke: #a3b84a;
+}
+.spiegel.blau {
+  stroke: #c9f0ff;
+  stroke-width: 3;
+}
+.stroemt {
+  fill: none;
+  stroke: #d8f5ff;
+  stroke-opacity: 0.6;
+  stroke-width: 2.5;
+  stroke-dasharray: 26 22;
+  animation: stroemt 1.6s linear infinite;
+}
+@keyframes stroemt {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+.zeiger {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+}
+.kaplan {
+  transform-origin: 555px 290px;
+  animation: messer 0.5s linear infinite alternate;
+}
+.masslinie {
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+  fill: none;
+}
+.nr circle {
+  fill: #ffb347;
+  stroke: var(--kante);
+  stroke-width: 1.5;
+}
+.nr text:not(.wort) {
+  font: 700 17px Barlow;
+  fill: #221503;
+}
+.szene .wort {
+  font: 600 17px Barlow;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--mulde);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.szene .wort.hell {
+  fill: #fff;
+  stroke: rgba(10, 22, 34, 0.75);
+}
+.szene .wort.dunkel {
+  fill: #14202b;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 3px;
+}
+[data-kopfschmal="ja"] #info.mitwahl {
+  grid-template-columns: 4rem minmax(0, 1fr);
+}
+[data-kopfschmal="ja"] .wahltaste {
+  justify-content: center;
+  padding: 0;
+}
+[data-kopfschmal="ja"] .wahltaste .wort {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .szene.szene.szene * {
+    animation: none;
+  }
+  :root :is(#kopf, #seite, #zeichen, #legende, #ebenen, #zeit) {
+    transition: none;
+  }
+}

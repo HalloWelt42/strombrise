@@ -1,0 +1,4 @@
+node_modules/
+dist/
+public/daten/wetter.json
+.DS_Store

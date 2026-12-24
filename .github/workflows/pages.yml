@@ -1,0 +1,54 @@
+# Seite auf GitHub Pages: Tests, Typprüfung, Wettergitter, Bau und Auslieferung
+name: Seite
+
+on:
+  push:
+    branches: [main]
+  # alle drei Stunden, damit das Wettergitter frisch bleibt
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run check
+      # fällt die Vorhersage aus, liefert die Seite das letzte Gitter weiter
+      - run: node werkzeug/wettergitter.mjs public/daten/wetter.json https://hallowelt42.github.io/strombrise/
+      - run: npm run build
+      # Fußzeile, Teilen, Installation als App und Betrieb ohne Netz
+      - uses: HalloWelt42/appkern/oberflaeche/oeffentlich@oeffentlich-1
+        with:
+          ordner: dist
+          name: Strombrise
+          dienst: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  ausliefern:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,97 @@
+/** Alle Datenquellen der App mit Lizenz und Takt. */
+export interface Quelle {
+  was: string;
+  wer: string;
+  adresse: string;
+  lizenz: [name: string, adresse: string];
+  takt: string;
+}
+const CC: Quelle["lizenz"] = ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/deed.de"];
+const DL: Quelle["lizenz"] = ["Datenlizenz Deutschland 2.0", "https://www.govdata.de/dl-de/by-2-0"];
+const OFL: Quelle["lizenz"] = ["SIL OFL 1.1", "https://openfontlicense.org"];
+const EUMETSAT: Quelle["lizenz"] = ["mit Namensnennung", "https://user.eumetsat.int/resources/user-guides/data-registration-and-licensing"];
+const GISCO: Quelle["lizenz"] = ["mit Namensnennung", "https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units/countries"];
+
+const quelle = (was: string, wer: string, adresse: string, lizenz: Quelle["lizenz"], takt: string): Quelle => ({
+  was,
+  wer,
+  adresse,
+  lizenz,
+  takt,
+});
+
+export const QUELLEN: { name: string; symbol: string; liste: Quelle[] }[] = [
+  {
+    name: "Strom",
+    symbol: "f0e7",
+    liste: [
+      quelle(
+        "Erzeugung, Verbrauch, Prognose, Preise, Handel",
+        "Bundesnetzagentur, SMARD.de",
+        "https://www.smard.de",
+        CC,
+        "alle 15 Minuten",
+      ),
+    ],
+  },
+  {
+    name: "Wetter",
+    symbol: "f743",
+    liste: [
+      quelle("Regenradar", "Deutscher Wetterdienst, bereitgestellt von Bright Sky", "https://brightsky.dev", CC, "alle 10 Minuten"),
+      quelle("Wolken", "EUMETSAT Meteosat 2026, umgefärbt", "https://view.eumetsat.int", EUMETSAT, "ab 1 Stunde Alter"),
+      quelle("Blitze", "EUMETSAT Meteosat 2026, umgefärbt", "https://view.eumetsat.int", CC, "alle 10 Minuten"),
+      quelle("Wind, Temperatur, Sonne, Bewölkung", "Open-Meteo", "https://open-meteo.com", CC, "alle 3 Stunden"),
+      quelle("Pollen", "CAMS ENSEMBLE über Open-Meteo", "https://open-meteo.com/en/docs/air-quality-api", CC, "alle 3 Stunden"),
+    ],
+  },
+  {
+    name: "Kraftwerke",
+    symbol: "f275",
+    liste: [
+      quelle(
+        "Standorte, Leistung und Bauart",
+        "Bundesnetzagentur, Marktstammdatenregister",
+        "https://www.marktstammdatenregister.de/MaStR",
+        DL,
+        "Stand 23.12.2026",
+      ),
+      quelle("Fehlende Lagen nach Postleitzahl", "GeoNames", "https://www.geonames.org", CC, "Stand 23.12.2026"),
+    ],
+  },
+  {
+    name: "Karte",
+    symbol: "f279",
+    liste: [
+      quelle("Grenzen in Deutschland, Orte, Einwohner", "© BKG 2026, vereinfacht", "https://www.bkg.bund.de", DL, "fest eingebaut"),
+      quelle(
+        "Grenzen der Nachbarländer",
+        "© EuroGeographics, Eurostat GISCO",
+        "https://ec.europa.eu/eurostat/web/gisco",
+        GISCO,
+        "fest eingebaut",
+      ),
+    ],
+  },
+  {
+    name: "Schrift und Symbole",
+    symbol: "f031",
+    liste: [
+      quelle("Barlow", "The Barlow Project Authors", "https://github.com/jpt/barlow", OFL, "fest eingebaut"),
+      quelle("Symbole", "Font Awesome Free", "https://fontawesome.com", CC, "fest eingebaut"),
+    ],
+  },
+];
+
+export const GERECHNET: [titel: string, text: string][] = [
+  [
+    "Leistung einzelner Anlagen",
+    "Aus dem Wetter am Ort geschätzt und auf die gemessene Summe von SMARD gebracht. Bei Kraftwerken gilt für alle einer Klasse derselbe Wert.",
+  ],
+  ["CO2 je Kilowattstunde", "Aus dem Strommix und den Werten des Umweltbundesamts je Brennstoff gerechnet."],
+  ["Günstigste 3 Stunden", "Das billigste zusammenhängende Fenster im Börsenpreis. Steuern und Netzentgelte sind nicht enthalten."],
+  [
+    "Wolken",
+    "Satellitenbilder zeigt die Karte erst, wenn sie eine Stunde alt sind. Danach und in der Vorschau kommt die Bewölkung aus dem Wettermodell.",
+  ],
+];

@@ -1,0 +1,36 @@
+{
+  "name": "strombrise",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Strom und Wetter in Deutschland auf einer Karte",
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "dev": "vite --port 8863 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 8864 --strictPort",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "wetter": "node werkzeug/wettergitter.mjs public/daten/wetter.json"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "5.2.8",
+    "@fortawesome/fontawesome-free": "6.7.2"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "4.0.4",
+    "@tsconfig/svelte": "5.0.9",
+    "@types/node": "22.10.0",
+    "prettier": "3.4.2",
+    "svelte": "5.53.7",
+    "svelte-check": "4.7.8",
+    "typescript": "5.9.3",
+    "vite": "5.4.21",
+    "vitest": "4.0.18"
+  },
+  "overrides": {
+    "@sveltejs/acorn-typescript": "1.0.9",
+    "acorn": "8.16.0",
+    "esrap": "2.2.3"
+  }
+}

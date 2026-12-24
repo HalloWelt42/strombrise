@@ -1,0 +1,17 @@
+{
+  "name": "Strombrise",
+  "short_name": "Strombrise",
+  "description": "Strom und Wetter in Deutschland auf einer Karte",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a1826",
+  "theme_color": "#0a1826",
+  "icons": [
+    { "src": "symbol.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "symbol-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "symbol-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "symbol-maskierbar-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}

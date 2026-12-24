@@ -1,0 +1,832 @@
+#karte {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#karte.zieht {
+  cursor: grabbing;
+}
+.leinwand {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.kartentipp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: var(--glas-glanz), var(--glas-dicht);
+  box-shadow: var(--glas-kante), var(--glas-schatten);
+  border-radius: var(--rundung-klein);
+  padding: 0.35rem 0.6rem 0.4rem;
+  display: grid;
+  white-space: nowrap;
+}
+.kartentipp span {
+  color: var(--leise);
+  font-variant-numeric: tabular-nums;
+}
+
+#kopf {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: 2.75rem;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 var(--rand);
+}
+#frequenz {
+  margin-left: 0.6rem;
+  color: var(--leise);
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+#frequenz b {
+  color: var(--text);
+  font-weight: 600;
+}
+#frequenz .fa {
+  color: var(--gut);
+}
+.luft {
+  flex: 1;
+}
+
+#kartentasten {
+  position: absolute;
+  z-index: 4;
+  right: var(--rand);
+  top: 3.35rem;
+  display: grid;
+  gap: 4px;
+  padding: 5px;
+}
+
+/* Werte */
+#seite {
+  position: absolute;
+  z-index: 4;
+  left: var(--rand);
+  top: 3.35rem;
+  width: 18.5rem;
+  padding: 0.7rem 1rem 1rem;
+}
+.kopfzeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2rem;
+}
+.paar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 0.35rem;
+}
+.paar small {
+  display: block;
+}
+.preis > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.zahl {
+  color: var(--leise);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.zahl b {
+  color: var(--text);
+  font-weight: 600;
+}
+.zahl.gross b {
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+.mix {
+  display: grid;
+  gap: 0.25rem;
+}
+.mixzeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0.1rem;
+}
+.mixzeile .w {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mixzeile .rinne {
+  grid-column: 1 / -1;
+}
+.werte {
+  margin-top: 0.5rem;
+  padding-top: 0.3rem;
+  border-top: 1px solid var(--linie);
+}
+.zeile {
+  display: flex;
+  justify-content: space-between;
+  padding: 0;
+  color: var(--leise);
+}
+.preis {
+  margin-top: 0.3rem;
+  padding-top: 0.3rem;
+  border-top: 1px solid var(--linie);
+}
+.fenster {
+  width: 100%;
+  height: auto;
+  margin-top: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  justify-content: flex-start;
+  gap: 0.7rem;
+  text-align: left;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.fenster .fa {
+  flex: none;
+  width: 1.25rem;
+  text-align: center;
+  color: var(--kappe-gruen);
+  font-size: 1.1rem;
+}
+.fenster span {
+  display: grid;
+  font-size: 0.9375rem;
+  color: var(--leise);
+}
+.fenster b {
+  font-size: 1.0625rem;
+  color: var(--text);
+  font-weight: 600;
+}
+.klasse {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  color: var(--leise);
+}
+.klasse .fa {
+  color: var(--f);
+}
+.klasse .art {
+  margin-left: auto;
+}
+.verlaufbild {
+  width: 100%;
+  display: block;
+}
+.null {
+  stroke: var(--linie);
+}
+
+/* Unterer Bereich: Legende, Ebenen in einer Zeile, Zeitleiste */
+#unten {
+  position: absolute;
+  z-index: 4;
+  inset: auto var(--rand) var(--rand);
+  display: grid;
+  justify-items: center;
+  gap: 0.95rem;
+  pointer-events: none;
+}
+#unten > * {
+  pointer-events: auto;
+}
+#legende {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--luecke));
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.25rem 0.55rem 0.3rem;
+}
+.leer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  color: var(--leise);
+}
+.skala {
+  width: 12rem;
+}
+.skala b {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.verlauf {
+  display: block;
+  height: 8px;
+  border-radius: 3px;
+  margin: 0.1rem 0 0;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.marken {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9375rem;
+  color: var(--leise);
+  font-variant-numeric: tabular-nums;
+}
+#ebenen {
+  display: flex;
+  padding: 5px 6px;
+}
+.gruppe {
+  display: flex;
+  gap: 4px;
+}
+.gruppe + .gruppe {
+  margin-left: 7px;
+  padding-left: 7px;
+  border-left: 1px solid var(--linie);
+}
+.ebene {
+  color: var(--kappe-aus);
+}
+.ebene .fa {
+  width: 1.25rem;
+  text-align: center;
+}
+.ebene[aria-pressed="true"] {
+  --flaeche: var(--kappe-an);
+  color: var(--kappe-schrift);
+}
+.ebene[aria-pressed="true"] .fa {
+  color: var(--f, var(--akzent));
+}
+.ebene::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 18px;
+  height: 3px;
+  margin-left: -9px;
+  border-radius: 1.5px;
+  background: var(--led);
+  box-shadow:
+    0 0 5px 1px color-mix(in srgb, var(--led) 60%, transparent),
+    0 1px 10px 1px color-mix(in srgb, var(--led) 32%, transparent);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.ebene[aria-pressed="true"]::before {
+  opacity: 1;
+}
+.ebene {
+  --led: #ff8400;
+}
+.e-wind {
+  --led: #0a84ff;
+}
+.e-solar {
+  --led: #ffae00;
+}
+.e-kraft {
+  --led: #7a3dff;
+}
+.e-handel {
+  --led: #00d977;
+}
+.e-wind {
+  --f: var(--k-wind);
+}
+.e-solar {
+  --f: var(--k-solar);
+}
+.e-kraft {
+  --f: var(--k-kohle);
+}
+.e-handel {
+  --f: var(--k-handel);
+}
+:root[data-thema="dunkel"] .e-wind[aria-pressed="true"] .fa {
+  color: #62abf8;
+}
+:root[data-thema="dunkel"] .e-solar[aria-pressed="true"] .fa {
+  color: #efb02c;
+}
+:root[data-thema="hell"] .e-solar[aria-pressed="true"] .fa {
+  color: #a06a00;
+}
+[data-schmal="ja"] .ebene {
+  width: 2.25rem;
+  padding: 0;
+}
+[data-schmal="ja"] .ebene .wort {
+  display: none;
+}
+
+#zeit {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0.4rem;
+}
+#zeitkopf {
+  display: grid;
+  grid-template-columns: 2.75rem 5.4rem;
+  align-content: center;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  padding-left: 0.15rem;
+}
+#spiel {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  font-size: 1.1rem;
+}
+#jetzt {
+  grid-column: 1 / -1;
+}
+.stand {
+  display: grid;
+}
+#uhr {
+  font-size: 1.75rem;
+  line-height: 1.05;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.schirm {
+  position: relative;
+  border-radius: var(--rundung-klein);
+  background: var(--schirm-glanz), var(--mulde);
+  padding: 0.3rem 0.5rem 0.25rem 0;
+  box-shadow: var(--mulde-schatten);
+}
+.schirm::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--schirm-rand);
+  pointer-events: none;
+}
+#verlauf {
+  position: relative;
+  height: 9rem;
+  cursor: ew-resize;
+  touch-action: none;
+  outline: 0;
+}
+#verlauf svg {
+  position: absolute;
+  inset: 0;
+}
+#verlauf:focus-visible #zeiger::before {
+  background: var(--akzent);
+}
+.mess {
+  stroke: var(--mulde);
+  stroke-width: 0.8;
+}
+.prog {
+  opacity: 0.5;
+  stroke: var(--mulde);
+  stroke-width: 0.8;
+}
+.last {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.last.vor {
+  stroke-dasharray: 5 4;
+}
+.gitter {
+  stroke: var(--linie);
+  stroke-width: 1;
+}
+.gitter.tag {
+  stroke-width: 2;
+}
+.achse {
+  fill: var(--leise);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.pb {
+  fill: var(--preis);
+}
+.pb.gut {
+  fill: var(--gut);
+}
+.zukunft {
+  fill: var(--text);
+  opacity: 0.035;
+}
+#jetztlinie,
+#zeiger {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 18px;
+  width: 0;
+  pointer-events: none;
+}
+#jetztlinie {
+  border-left: 1.5px dashed var(--leise);
+}
+#zeiger {
+  border-left: 2px solid var(--text);
+}
+#zeiger::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: -3px;
+  width: 14px;
+  height: 14px;
+  background: var(--text);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+
+/* Laden */
+#laden {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: radial-gradient(90% 80% at 34% 45%, #17395c, #0b1d30 55%, #060f19);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  transition: opacity 0.5s;
+}
+:root[data-thema="hell"] #laden {
+  background: radial-gradient(90% 80% at 34% 45%, #ffffff, #dde7ee 55%, #c3d1dc);
+}
+#laden.weg {
+  opacity: 0;
+  pointer-events: none;
+}
+.ladebild {
+  position: relative;
+  height: min(76vh, 760px);
+  aspect-ratio: 0.75;
+}
+.ladebild > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.grundriss {
+  fill: rgba(120, 180, 240, 0.07);
+}
+.umriss {
+  fill: none;
+  stroke: var(--k-wind);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 100;
+}
+#ladelichter {
+  z-index: 1;
+}
+.ladetext {
+  width: 22rem;
+  padding: 1.4rem 1.6rem 1.5rem;
+}
+.ladetext h1 {
+  font-size: 1.9rem;
+  margin-bottom: 0.7rem;
+}
+#ladeliste {
+  list-style: none;
+  padding: 0;
+}
+#ladeliste li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.3rem;
+  color: var(--leise);
+  transition: color 0.2s;
+}
+#ladeliste .haken {
+  opacity: 0;
+  color: var(--gut);
+}
+#ladeliste li[data-s="fertig"],
+#ladeliste li[data-s="laeuft"] {
+  color: var(--text);
+}
+#ladeliste li[data-s="fertig"] .haken {
+  opacity: 1;
+}
+#ladeliste li[data-s="laeuft"] > .fa {
+  color: var(--akzent);
+}
+.ladefuss {
+  display: grid;
+  grid-template-columns: 1fr 3.4rem;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+}
+#ladebalken {
+  --f: var(--k-wind);
+}
+#ladeprozent {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Wenig Höhe, auch durch große Schrift */
+[data-flach="ja"] #verlauf {
+  height: 7rem;
+}
+[data-flach="ja"] #seite {
+  padding-block: 0.55rem 0.7rem;
+}
+[data-flach="ja"] .paar {
+  margin: 0 0 0.3rem;
+}
+[data-flach="ja"] .zahl.gross b {
+  font-size: 1.55rem;
+}
+[data-flach="ja"] .mix {
+  gap: 0.15rem;
+}
+[data-flach="ja"] .werte {
+  margin-top: 0.35rem;
+  padding-top: 0.2rem;
+}
+[data-flach="ja"] .zeile {
+  padding: 0;
+}
+[data-flach="ja"] .preis {
+  margin-top: 0.2rem;
+  padding-top: 0.2rem;
+}
+[data-flach="ja"] .fenster {
+  margin-top: 0.3rem;
+  padding-block: 0.25rem;
+}
+[data-flach="ja"] #spiel {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+/* Kopf: Wissen, Code und Kaffee */
+a.taste {
+  text-decoration: none;
+}
+.kopfgruppe {
+  display: flex;
+  gap: 0.4rem;
+  margin-right: 0.6rem;
+}
+.seitentaste[aria-pressed="true"] {
+  --flaeche: var(--kappe-an);
+}
+.seitentaste .fa {
+  color: var(--akzent);
+}
+#kaffee {
+  --flaeche: var(--kaffee);
+  background: var(--kaffee-glanz), var(--flaeche);
+  box-shadow: var(--haupt-schatten);
+  color: #fff;
+}
+#kaffee:is(:hover, :focus-visible) {
+  --flaeche: var(--kaffee-hell);
+}
+.git {
+  height: 1.25rem;
+}
+.tasse {
+  height: 1.55rem;
+  margin-top: -0.2rem;
+}
+[data-kopfschmal="ja"] .seitentaste {
+  width: 2.25rem;
+  padding: 0;
+}
+[data-kopfschmal="ja"] .seitentaste .wort {
+  display: none;
+}
+
+/* Fenster schieben sich zu ihrem Rand weg, der schmale Anfasser bleibt dort stehen. */
+.kopfzeile h2 {
+  flex: 1;
+  min-width: 0;
+}
+:is(#seite, #zeichen, #legende, #zeit, #ebenen, #kopf) {
+  transition:
+    transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1),
+    visibility 0s;
+}
+:is(#seite, #zeichen, #legende, #zeit)[data-zu="ja"],
+[data-voll="ja"] :is(#ebenen, #kopf) {
+  visibility: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.4, 0, 0.7, 0.3),
+    visibility 0s 0.28s;
+}
+:is(#seite, #zeichen)[data-zu="ja"] {
+  transform: translateX(calc(-100% - var(--rand)));
+}
+#legende[data-zu="ja"] {
+  transform: translateX(calc(100% + var(--rand)));
+}
+#ebenen,
+#zeit {
+  transform: translateY(var(--weg, 0));
+}
+[data-voll="ja"] #ebenen {
+  transform: translateY(calc(var(--weg, 0px) + 100% + var(--rand) * 2));
+}
+[data-voll="ja"] #kopf {
+  transform: translateY(-100%);
+}
+.anfasser {
+  position: absolute;
+  padding: 0;
+  visibility: visible;
+  display: grid;
+  place-items: center;
+  font-size: 0.625rem;
+  color: var(--kappe-schrift);
+  background: var(--kappe), var(--kappe-farbe);
+  box-shadow: var(--kappe-schatten);
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.anfasser .fa {
+  pointer-events: none;
+}
+.anfasser::before {
+  content: "";
+  position: absolute;
+  inset: -5px -7px;
+}
+.anfasser:hover,
+.anfasser:focus-visible {
+  outline: 0;
+  background: var(--kappe), var(--kappe-an);
+}
+.anfasser:is([data-rand="links"], [data-rand="rechts"]) {
+  width: 0.8rem;
+  height: 2.6rem;
+}
+.anfasser[data-rand="links"] {
+  left: 100%;
+  top: 0.8rem;
+  border-radius: 0 var(--rundung-klein) var(--rundung-klein) 0;
+}
+#zeichen .anfasser {
+  top: auto;
+  bottom: 0.8rem;
+}
+.anfasser[data-rand="rechts"] {
+  right: 100%;
+  top: calc(50% - 1.3rem);
+  border-radius: var(--rundung-klein) 0 0 var(--rundung-klein);
+}
+.anfasser[data-rand="unten"] {
+  width: 3.2rem;
+  height: 0.75rem;
+  bottom: 100%;
+  left: calc(50% - 1.6rem);
+  border-radius: var(--rundung-klein) var(--rundung-klein) 0 0;
+}
+:is(#seite, #zeichen, #legende)[data-zu="ja"] .anfasser {
+  width: var(--rand);
+}
+[data-voll="ja"] :is(.anfasser, #plus, #minus, #ganz) {
+  visibility: hidden;
+}
+[data-voll="ja"] #kartentasten {
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#voll {
+  margin-bottom: 4px;
+}
+
+/* Legende der Zeichnungen */
+#zeichen {
+  position: absolute;
+  z-index: 4;
+  left: var(--rand);
+  width: 18.5rem;
+  padding: 0.7rem 1rem 0.8rem;
+}
+.zeichenliste {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 0;
+  margin: 0 -0.3rem;
+}
+.zeichenzeile {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.05rem;
+  padding: 0 0.3rem;
+  border-radius: var(--rundung-klein);
+  text-align: left;
+  white-space: nowrap;
+}
+.zeichenzeile:hover,
+.zeichenzeile:focus-visible {
+  outline: 0;
+  background: var(--linie);
+}
+.zeichnung {
+  flex: none;
+}
+.balkenzeile {
+  display: grid;
+  grid-template-columns: 1.8rem 1fr;
+  gap: 0.45rem;
+  align-items: center;
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  color: var(--leise);
+}
+
+/* Geladen wird eine Ebene erst beim Einschalten; solange pulst ihr Zeichen. */
+.ebene.laedt .fa {
+  animation: puls 0.8s ease-in-out infinite alternate;
+}
+@keyframes puls {
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* Störungen in Klartext */
+#meldungen {
+  position: absolute;
+  z-index: 5;
+  top: 3.35rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: var(--luecke);
+  width: min(34rem, 60vw);
+  pointer-events: none;
+}
+.meldung {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.9rem;
+  line-height: 1.35;
+}
+.meldung > .fa {
+  color: var(--akzent);
+}
+
+/* Bausteine aller öffentlichen Seiten */
+seiten-teilen {
+  --seite-taste: 2.25rem;
+}
+seiten-teilen::part(taste) {
+  min-height: 2rem;
+  height: 2rem;
+  border-radius: var(--rundung-klein);
+  background: var(--kappe), var(--kappe-farbe);
+  box-shadow: var(--kappe-schatten);
+  color: var(--kappe-schrift);
+}
+.seitenende {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+seiten-fuss {
+  font-size: 1rem;
+}
