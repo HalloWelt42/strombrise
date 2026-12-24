@@ -199,13 +199,14 @@
   justify-self: start;
   min-height: 2.75rem;
 }
-[data-handy="ja"] .szene {
+/* Der Rahmen gehört zum Schirm und steht, nur die Zeichnung darin rollt. */
+[data-handy="ja"] .rolle {
+  border-radius: inherit;
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
 [data-handy="ja"] .szene svg {
-  width: 46rem;
-  max-width: none;
+  min-width: 46rem;
   max-height: none;
 }
 [data-handy="ja"] .vergleiche {

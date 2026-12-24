@@ -87,8 +87,10 @@
           </button>
         {/if}
       </header>
-      <!-- eslint-disable-next-line svelte/no-at-html-tags: eigene Zeichnung, kein fremder Text -->
-      <div class="schirm szene">{@html schnitt(art, t.titel)}</div>
+      <div class="schirm szene">
+        <!-- eslint-disable-next-line svelte/no-at-html-tags: eigene Zeichnung, kein fremder Text -->
+        <div class="rolle">{@html schnitt(art, t.titel)}</div>
+      </div>
       <ol class="schritte">
         {#each t.schritte as [name, text], i (name)}
           <li><span class="ziffer">{i + 1}</span><b>{name}</b><p>{text}</p></li>
