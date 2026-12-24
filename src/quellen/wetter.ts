@@ -5,7 +5,6 @@ import { STUNDE } from "../rechnung/zeit";
 import { baueGitter, fuegeZusammen, wetteradressen, type Ortswetter, type Wetterdatei } from "../rechnung/wettergitter";
 import type { Wetter } from "../typen";
 
-export const TAKT_MS = 60 * 60_000;
 /** ab diesem Alter gilt das ausgelieferte Gitter als liegengeblieben */
 const VERALTET_MS = 15 * STUNDE;
 

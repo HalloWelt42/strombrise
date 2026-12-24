@@ -3,10 +3,11 @@ import { SvelteSet } from "svelte/reactivity";
 import { aufraeumen } from "./bestand";
 import type { Bildname } from "./karte/szene";
 import { ladeFestes } from "./quellen/festes";
-import { ladeRadar, TAKT_MS as TAKT_RADAR } from "./quellen/radar";
-import { ladeBlitze, ladeWolken, TAKT_BLITZE_MS, TAKT_WOLKEN_MS } from "./quellen/satellit";
-import { ladeStrom, ladeZonen, TAKT_MS as TAKT_STROM } from "./quellen/smard";
-import { ladeWetter, TAKT_MS as TAKT_WETTER } from "./quellen/wetter";
+import { ladeRadar } from "./quellen/radar";
+import { ladeBlitze, ladeWolken } from "./quellen/satellit";
+import { ladeStrom, ladeZonen } from "./quellen/smard";
+import { ladeWetter } from "./quellen/wetter";
+import { abRunde } from "./rechnung/takt";
 import { Wetterfeld } from "./rechnung/wetterfeld";
 import type { Bildfolge, Ebene, Festes, Strom } from "./typen";
 
@@ -24,11 +25,9 @@ export interface Meldung {
 const PRUEFUNG_MS = 60_000;
 /** nach einem Fehlschlag erst wieder nach fünf Minuten fragen */
 const ERNEUT_MS = 5 * 60_000;
-const BILDER: Record<Bildname, { laden: () => Promise<Bildfolge>; takt: number }> = {
-  regen: { laden: ladeRadar, takt: TAKT_RADAR },
-  wolken: { laden: ladeWolken, takt: TAKT_WOLKEN_MS },
-  blitze: { laden: ladeBlitze, takt: TAKT_BLITZE_MS },
-};
+/** Die Vorhersage ändert sich nur alle paar Stunden, jede vierte Runde genügt. */
+const RUNDEN_WETTER = 4;
+const BILDER: Record<Bildname, () => Promise<Bildfolge>> = { regen: ladeRadar, wolken: ladeWolken, blitze: ladeBlitze };
 const FEHLT: Record<Quellname, string> = {
   strom: "Die Stromdaten sind gerade nicht erreichbar. Die Karte zeigt solange nur das Wetter.",
   wetter: "Die Wettervorhersage ist gerade nicht erreichbar. Wind, Temperatur und Sonne fehlen solange.",
@@ -104,9 +103,10 @@ export class Daten {
     const schon = this.laufend.get(name);
     if (schon) return schon;
     this.laedt.add(name);
+    const runde = abRunde(name === "wetter" ? RUNDEN_WETTER : 1);
     const lauf = this.lade(name, fortschritt)
-      .then((takt) => {
-        this.naechste.set(name, Date.now() + takt);
+      .then(() => {
+        this.naechste.set(name, runde);
         this.fehlt.delete(name);
         this.schliesse(name);
       })
@@ -124,26 +124,24 @@ export class Daten {
     return lauf;
   }
 
-  /** Liefert, wie lange der neue Stand gilt. */
-  private async lade(name: Quellname, fortschritt?: (anteil: number) => void): Promise<number> {
+  private async lade(name: Quellname, fortschritt?: (anteil: number) => void): Promise<void> {
     if (name === "strom") {
       const neu = await ladeStrom(fortschritt);
       const zonen = this.ebenen().has("zonen") && this.strom ? await ladeZonen(neu).catch(() => ({})) : {};
       this.strom = { ...neu, zonen };
-      return TAKT_STROM;
+      return;
     }
     if (name === "zonen") {
       const { strom } = this;
       if (!strom) throw new Error("ohne Strom keine Regelzonen");
       const zonen = await ladeZonen(strom);
       this.strom = { ...(this.strom ?? strom), zonen };
-      return TAKT_STROM;
+      return;
     }
     if (name === "wetter") {
       this.feld = new Wetterfeld(await ladeWetter());
-      return TAKT_WETTER;
+      return;
     }
-    this.bilder = { ...this.bilder, [name]: await BILDER[name].laden() };
-    return BILDER[name].takt;
+    this.bilder = { ...this.bilder, [name]: await BILDER[name]() };
   }
 }

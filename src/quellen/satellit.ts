@@ -8,6 +8,7 @@
 import { hole } from "../abruf";
 import { gemerkt } from "../bestand";
 import { inMetern, kasten } from "../rechnung/projektion";
+import { DICHT_MS } from "../rechnung/takt";
 import { iso, STUNDE } from "../rechnung/zeit";
 import type { Bildfolge, Kasten, Wertbild } from "../typen";
 
@@ -16,13 +17,11 @@ const EUROPA: Kasten = kasten(-9, 42.5, 28.5, 59.5);
 const BREITE = 1200;
 const HOEHE = Math.round((BREITE * (EUROPA[3] - EUROPA[1])) / (EUROPA[2] - EUROPA[0]));
 
-export const TAKT_WOLKEN_MS = 20 * 60_000;
-export const TAKT_BLITZE_MS = 10 * 60_000;
 export const MINDESTALTER_MS = STUNDE;
 const WOLKEN_RUECKBLICK_H = 12;
 const WOLKEN_SCHRITT_H = 2;
 const BLITZE_SCHRITT = 10 * 60_000;
-const BLITZE_BILDER = 7;
+const BLITZE_BILDER = DICHT_MS / BLITZE_SCHRITT + 1;
 
 const MIN_BLITZ_DECKUNG = 40;
 

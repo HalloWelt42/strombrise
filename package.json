@@ -1,6 +1,6 @@
 {
   "name": "strombrise",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "type": "module",
   "description": "Strom und Wetter in Deutschland auf einer Karte",

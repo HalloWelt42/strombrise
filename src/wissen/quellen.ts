@@ -38,9 +38,9 @@ export const QUELLEN: { name: string; symbol: string; liste: Quelle[] }[] = [
     name: "Wetter",
     symbol: "f743",
     liste: [
-      quelle("Regenradar", "Deutscher Wetterdienst, bereitgestellt von Bright Sky", "https://brightsky.dev", CC, "alle 10 Minuten"),
-      quelle("Wolken", "EUMETSAT Meteosat 2026, umgefärbt", "https://view.eumetsat.int", EUMETSAT, "ab 1 Stunde Alter"),
-      quelle("Blitze", "EUMETSAT Meteosat 2026, umgefärbt", "https://view.eumetsat.int", CC, "alle 10 Minuten"),
+      quelle("Regenradar", "Deutscher Wetterdienst, bereitgestellt von Bright Sky", "https://brightsky.dev", CC, "alle 15 Minuten"),
+      quelle("Wolken", "EUMETSAT Meteosat 2026, umgefärbt", "https://view.eumetsat.int", EUMETSAT, "alle 15 Minuten, ab 1 Stunde Alter"),
+      quelle("Blitze", "EUMETSAT Meteosat 2026, umgefärbt", "https://view.eumetsat.int", CC, "alle 15 Minuten"),
       quelle("Wind, Temperatur, Sonne, Bewölkung", "Open-Meteo", "https://open-meteo.com", CC, "alle 3 Stunden"),
       quelle("Pollen", "CAMS ENSEMBLE über Open-Meteo", "https://open-meteo.com/en/docs/air-quality-api", CC, "alle 3 Stunden"),
     ],

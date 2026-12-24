@@ -1,11 +1,11 @@
 /** Strommarktdaten der Bundesnetzagentur (SMARD.de, CC BY 4.0). Je Reihe und Woche eine Datei, Werte in MWh je Viertelstunde. */
 import { Abruffehler, holeJson } from "../abruf";
 import { gemerkt } from "../bestand";
+import { seitRunde } from "../rechnung/takt";
 import { VIERTEL, TAG } from "../rechnung/zeit";
 import { NACHBARN, REGELZONEN, type Nachbar, type Regelzone, type Reihe, type Reihenname, type Strom } from "../typen";
 
 const BASIS = "https://www.smard.de/app/chart_data";
-export const TAKT_MS = 15 * 60_000;
 const WOCHE = 7 * TAG;
 const ZURUECK = TAG;
 /** so weit reicht das Raster, wenn noch keine Preise für morgen da sind */
@@ -57,13 +57,13 @@ type Rohreihe = [zeit: number, wert: number | null][];
 type Werte = Map<number, number>;
 
 const wochen = () =>
-  gemerkt("smard/wochen", TAKT_MS, async () =>
+  gemerkt("smard/wochen", seitRunde(), async () =>
     (await holeJson<{ timestamps: number[] }>(`${BASIS}/${PREIS}/${PREISGEBIET}/index_quarterhour.json`)).timestamps.slice(-4),
   );
 
 function woche(filter: number, gebiet: string, beginn: number): Promise<Rohreihe> {
   const vorbei = beginn + WOCHE + TAG < Date.now();
-  return gemerkt(`smard/${filter}/${gebiet}/${beginn}`, vorbei ? TAG : TAKT_MS - 60_000, async () => {
+  return gemerkt(`smard/${filter}/${gebiet}/${beginn}`, vorbei ? TAG : seitRunde(), async () => {
     try {
       return (await holeJson<{ series: Rohreihe }>(`${BASIS}/${filter}/${gebiet}/${filter}_${gebiet}_quarterhour_${beginn}.json`)).series;
     } catch (f) {

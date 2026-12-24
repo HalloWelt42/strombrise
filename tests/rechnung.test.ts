@@ -7,7 +7,9 @@ import { Wetterfeld } from "../src/rechnung/wetterfeld";
 import { de } from "../src/rechnung/zahlen";
 import { STUNDE, VIERTEL } from "../src/rechnung/zeit";
 import { addiere, raster } from "../src/quellen/smard";
+import { radarzeiten } from "../src/quellen/radar";
 import { MINDESTALTER_MS, wolkenzeiten } from "../src/quellen/satellit";
+import { abRunde, DICHT_MS, seitRunde } from "../src/rechnung/takt";
 import { NACHBARN, REIHEN, type Nachbar, type Reihe, type Reihenname, type Standorte, type Strom } from "../src/typen";
 
 const T0 = Date.UTC(2026, 11, 24, 0);
@@ -122,6 +124,25 @@ describe("Satellit", () => {
     for (let m = 0; m < 120; m += 7) {
       const jetzt = T0 + m * 60_000;
       expect(Math.max(...wolkenzeiten(jetzt))).toBeLessThanOrEqual(jetzt - MINDESTALTER_MS);
+    }
+  });
+});
+
+describe("Takt", () => {
+  const minuten = Array.from({ length: 180 }, (_, m) => T0 + m * 60_000 + 1);
+  it("legt jede Viertelstunde eine Runde fest, die für alle gleich beginnt", () => {
+    for (const jetzt of minuten) {
+      expect(seitRunde(jetzt)).toBeGreaterThanOrEqual(0);
+      expect(seitRunde(jetzt)).toBeLessThan(VIERTEL);
+      expect(abRunde(1, jetzt)).toBe(jetzt - seitRunde(jetzt) + VIERTEL);
+    }
+    expect(new Set(minuten.map((jetzt) => abRunde(1, jetzt))).size).toBeLessThanOrEqual(180 / 15 + 1);
+  });
+  it("hat für jeden Stromwert der letzten zwei Stunden ein Radarbild zur selben Viertelstunde", () => {
+    for (const jetzt of minuten) {
+      const zeiten = radarzeiten(jetzt);
+      expect(zeiten).toEqual([...new Set(zeiten)].sort((a, b) => a - b));
+      for (let t = Math.floor(jetzt / VIERTEL) * VIERTEL; t >= jetzt - DICHT_MS; t -= VIERTEL) expect(zeiten).toContain(t);
     }
   });
 });
