@@ -21,9 +21,10 @@
     const orte = zustand.daten.festes?.standorte;
     if (!art || !orte) return null;
     const liste = art === "wind" || art === "solar" ? art : ("kraft" as const);
-    const meine = orte[liste].flatMap((o, i) => (liste !== "kraft" || o[5] === art ? [{ i, name: o[0], mw: o[3] }] : []));
-    if (!meine.length) return null;
-    const groesste = meine.reduce((a, b) => (b.mw > a.mw ? b : a));
+    const meine = orte[liste].flatMap((o, i) => (liste !== "kraft" || o[5] === art ? [{ i, name: o[0], mw: o[3], genau: liste !== "kraft" || !o[6] }] : []));
+    const genau = meine.filter((m) => m.genau);
+    if (!genau.length) return null;
+    const groesste = genau.reduce((a, b) => (b.mw > a.mw ? b : a));
     return { liste, groesste, anzahl: meine.length, gw: summe(meine.map((m) => m.mw)) / 1000 };
   });
   const mehrzahl = $derived(art === "wind" ? "Windparks" : art === "solar" ? "Solarparks" : "Kraftwerke");

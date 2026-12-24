@@ -8,7 +8,7 @@ Woher kommt gerade der Strom? Strombrise zeigt es auf einer lebendigen Karte, zu
 
 ## Was es kann
 
-- **Karte im Mittelpunkt:** Windparks, Solarparks und Kraftwerke am richtigen Ort. Wer heranzoomt, sieht einzelne Windräder, die sich je nach Wind drehen
+- **Karte im Mittelpunkt:** Windparks, Solarparks und Kraftwerke im ganzen Land. Wer heranzoomt, sieht einzelne Windräder, die sich je nach Wind drehen
 - **Strommix, Verbrauch und Preis** im Viertelstundentakt, dazu die günstigsten drei Stunden bis morgen
 - **Handel mit elf Nachbarn** und die Bilanz der vier Regelzonen
 - **Wetter obendrauf:** Windströmung, Regenradar, Wolken vom Satelliten, Blitze, Temperatur, Sonne, Windstärke und Pollen

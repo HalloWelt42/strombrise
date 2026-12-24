@@ -14,7 +14,7 @@ export type Windpark = [name: string, x: number, y: number, mw: number, see: 0 |
 export type Solarpark = [name: string, x: number, y: number, mw: number];
 export type Werkklasse = "kohle" | "gas" | "bio";
 export type Werktyp = "kohle" | "gas" | "oel" | "muell" | "bio" | "wasser";
-export type Kraftwerk = [name: string, x: number, y: number, mw: number, klasse: Werkklasse, typ: Werktyp];
+export type Kraftwerk = [name: string, x: number, y: number, mw: number, klasse: Werkklasse, typ: Werktyp, nurLandkreis?: 1];
 /** Alles, was eine eigene Zeichnung und Erklärung hat */
 export type Bauart = "wind" | "solar" | Werktyp;
 

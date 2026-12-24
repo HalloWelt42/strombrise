@@ -35,6 +35,8 @@ export interface Anlagenwert {
   anteil: number | null;
   see: boolean;
   anzahl: number | null;
+  /** Das Register nennt nur den Landkreis, das Zeichen steht in dessen Mitte */
+  nurLandkreis: boolean;
   /** Wetter am Ort; null, solange das Gitter fehlt */
   wetter: { wind: number; sonne: number; temperatur: number } | null;
   x: number;
@@ -198,10 +200,10 @@ export class Karte {
     const { feld, ms, auslastung } = szene;
     const [name, x, y, mw] = standorte[w.art][w.i];
     const wetter = feld && { wind: feld.wind(x, y, ms), sonne: feld.wert("s", x, y, ms), temperatur: feld.wert("t", x, y, ms) };
-    const grund = { i: w.i, name, mw, wetter, x, y, see: false, anzahl: null };
+    const grund = { i: w.i, name, mw, wetter, x, y, see: false, anzahl: null, nurLandkreis: false };
     if (w.art === "kraft") {
-      const [, , , , klasse, typ] = standorte.kraft[w.i];
-      return { ...grund, art: "kraft", klasse, bauart: typ, anteil: auslastung?.klasse[klasse] ?? null };
+      const [, , , , klasse, typ, nurLandkreis] = standorte.kraft[w.i];
+      return { ...grund, art: "kraft", klasse, bauart: typ, anteil: auslastung?.klasse[klasse] ?? null, nurLandkreis: nurLandkreis === 1 };
     }
     const anteil = auslastung?.[w.art][w.i] ?? null;
     if (w.art === "solar") return { ...grund, art: "solar", name: `Solarpark ${name}`, klasse: "solar", bauart: "solar", anteil };

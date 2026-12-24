@@ -56,7 +56,7 @@ export const QUELLEN: { name: string; symbol: string; liste: Quelle[] }[] = [
         DL,
         "Stand 23.12.2026",
       ),
-      quelle("Fehlende Lagen nach Postleitzahl", "GeoNames", "https://www.geonames.org", CC, "Stand 23.12.2026"),
+      quelle("Ortsnamen für Anlagen ohne Koordinaten", "GeoNames", "https://www.geonames.org", CC, "Stand 23.12.2026"),
     ],
   },
   {
@@ -87,6 +87,10 @@ export const GERECHNET: [titel: string, text: string][] = [
   [
     "Leistung einzelner Anlagen",
     "Aus dem Wetter am Ort geschätzt und auf die gemessene Summe von SMARD gebracht. Bei Kraftwerken gilt für alle einer Klasse derselbe Wert.",
+  ],
+  [
+    "Lage der Kraftwerke",
+    "Für Kohle-, Gas-, Öl- und Abfallkraftwerke nennt das Register nur den Landkreis. Steht der Ort im Namen, liegt das Zeichen dort, in kreisfreien Städten in der Stadtmitte. Alle übrigen sind je Landkreis zusammengefasst und so gekennzeichnet.",
   ],
   ["CO2 je Kilowattstunde", "Aus dem Strommix und den Werten des Umweltbundesamts je Brennstoff gerechnet."],
   ["Günstigste 3 Stunden", "Das billigste zusammenhängende Fenster im Börsenpreis. Steuern und Netzentgelte sind nicht enthalten."],

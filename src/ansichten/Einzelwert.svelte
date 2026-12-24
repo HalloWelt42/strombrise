@@ -61,6 +61,7 @@
     {/if}
     <div class="werte">
       <Zeile name="Installiert" wert={de(b.mw, b.mw < 100 ? 1 : 0)} einheit="MW" />
+      {#if b.nurLandkreis}<Zeile name="Lage" wert="nur Landkreis bekannt" />{/if}
       {#if b.anzahl}<Zeile name="Windräder" wert={String(b.anzahl)} />{/if}
       {#if b.wetter}
         <Zeile name="Wind in 120 m" wert={de(b.wetter.wind)} einheit="m/s" />
