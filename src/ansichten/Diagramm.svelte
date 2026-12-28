@@ -1,6 +1,6 @@
 <script lang="ts">
   /** Erzeugung, Verbrauch und Preis über die Zeit. Zugleich der Regler für den Zeitpunkt auf der Karte. */
-  import { FENSTER, zeitpunkt } from "../rechnung/strom";
+  import { erzeugtBis, FENSTER, zeitpunkt } from "../rechnung/strom";
   import { de, klemme } from "../rechnung/zahlen";
   import { datum, uhrzeit, VIERTEL } from "../rechnung/zeit";
   import type { Reihe, Reihenname, Strom } from "../typen";
@@ -17,7 +17,7 @@
 
   type Schicht = { art: string; werte: number[] };
 
-  /** Lücken schließt der letzte bekannte Wert, sonst risse die Fläche ein. */
+  /** Kurze Lücken schließt der letzte bekannte Wert, sonst risse die Fläche ein. Wo Messwerte länger fehlen, steht die Prognose. */
   const gefuellt = (r: Reihe) => {
     let letzter = 0;
     return r.map((v) => (letzter = v ?? letzter));
@@ -60,9 +60,10 @@
         return { art, boden, decke: [...summe], ab, bis };
       });
     };
+    const bekannt = erzeugtBis(s);
     const flaechen = [
-      ...gestapelt(gemessen, 0, s.jetzt).map((f) => ({ ...f, klasse: "mess" })),
-      ...gestapelt(prognose, s.jetzt, s.n - 1).map((f) => ({ ...f, klasse: "prog" })),
+      ...(bekannt > 0 ? gestapelt(gemessen, 0, bekannt) : []).map((f) => ({ ...f, klasse: "mess" })),
+      ...gestapelt(prognose, Math.max(0, bekannt), s.n - 1).map((f) => ({ ...f, klasse: "prog" })),
     ];
     const last = s.reihen.last.slice(0, s.jetzt + 1);
     const lastVoraus = s.reihen.p_last;

@@ -21,6 +21,8 @@ const HANDY = { breite: 760, hoehe: 480 };
 const DICHTE_AM_HANDY = 0.65;
 /** Viertelstunden je Sekunde beim Abspielen */
 const TEMPO = 6;
+/** Messwerte hinken etwa eine Stunde hinterher; ab drei Stunden steht ihr Alter dabei */
+const RUECKSTAND_AB = 3;
 
 const merke = (name: string, wert: string) => {
   try {
@@ -84,6 +86,12 @@ class Zustand {
   ms = $derived(this.strom ? zeitpunkt(this.strom, this.zeit) : Date.now());
   viertel = $derived(Math.round(this.zeit));
   stand = $derived(this.strom && standZu(this.strom, this.viertel));
+  /** volle Stunden, die die letzte Messung zurückliegt; 0, solange die Quelle so schnell liefert wie üblich */
+  rueckstand = $derived.by(() => {
+    if (!this.strom || this.viertel !== this.jetzt) return 0;
+    const stunden = Math.floor((Date.now() - zeitpunkt(this.strom, this.jetzt)) / 3_600_000);
+    return stunden >= RUECKSTAND_AB ? stunden : 0;
+  });
   guenstig = $derived(this.strom && guenstigstes(this.strom, this.aktuelleStelle));
 
   constructor() {

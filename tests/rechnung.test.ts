@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { breite, kart, laenge, radarzelle } from "../src/rechnung/projektion";
 import { regenAus, regenZu, umrechnen, BREITE, HOEHE } from "../src/rechnung/radarbild";
-import { guenstigstes, handelsstelle, schaetze, standZu, zuletzt } from "../src/rechnung/strom";
+import { erzeugtBis, guenstigstes, handelMit, handelsstelle, saldo, schaetze, standZu, zuletzt } from "../src/rechnung/strom";
 import { baueGitter, fuegeZusammen, LAT, LON, type Ortswetter } from "../src/rechnung/wettergitter";
 import { Wetterfeld } from "../src/rechnung/wetterfeld";
 import { de } from "../src/rechnung/zahlen";
@@ -20,6 +20,9 @@ function strom(n: number, jetzt: number, werte: Partial<Record<Reihenname, Reihe
   const handel = Object.fromEntries(NACHBARN.map((l) => [l, new Array(n).fill(1)])) as Record<Nachbar, Reihe>;
   return { t0: T0, n, jetzt, reihen, handel, zonen: {} };
 }
+
+/** Alle Reihen bekannt und null; einzelne überschreibt der Test */
+const nullen = (n: number) => Object.fromEntries(REIHEN.map((r) => [r, new Array(n).fill(0)])) as Record<Reihenname, Reihe>;
 
 /** Gitter, in dem jeder Ort dasselbe Wetter hat */
 function wetter(tempo: number, sonne: number): Ortswetter[] {
@@ -74,7 +77,7 @@ describe("Strom", () => {
     expect(s.reihen.preis[s.n - 1]).toBeCloseTo(5);
   });
   it("rechnet Mix, Anteil und CO2", () => {
-    const s = standZu(strom(4, 3, { windland: [10, 10, 10, 10], solar: [0, 0, 0, 0], bio: [5, 5, 5, null], kohle: [5, 5, 5, 5], braun: [5, 5, 5, 5], gas: [0, 0, 0, 0] }), 3); // prettier-ignore
+    const s = standZu(strom(4, 3, { ...nullen(4), windland: [10, 10, 10, 10], solar: [0, 0, 0, 0], bio: [5, 5, 5, null], kohle: [5, 5, 5, 5], braun: [5, 5, 5, 5], gas: [0, 0, 0, 0] }), 3); // prettier-ignore
     expect(s.summe).toBe(20);
     expect(s.erneuerbar).toBeCloseTo(0.75);
     expect(s.co2).toBeCloseTo((5 * 1119) / 20);
@@ -98,6 +101,32 @@ describe("Strom", () => {
     s.handel.FR[4] = null;
     expect(handelsstelle(s, 4)).toBe(3);
   });
+  it("zeigt fehlende Messwerte als Lücke und rechnet nicht mit ihnen", () => {
+    const n = 8;
+    const s = standZu(
+      strom(n, 7, { ...nullen(n), kohle: Array(n).fill(4), last: Array(n).fill(42), solar: [1, ...Array(n - 1).fill(null)] }),
+      7,
+    );
+    expect(s.mix.solar).toBeNull();
+    expect(s.mix.kohle).toBe(4);
+    expect(s.last).toBe(42);
+    expect([s.summe, s.erneuerbar, s.co2]).toEqual([null, null, null]);
+  });
+  it("lässt ein Land ohne Daten nicht alle anderen aufhalten", () => {
+    const s = strom(12, 11, {});
+    s.handel.FR = Array.from({ length: 12 }, (_, i) => i);
+    s.handel.NL = [5, ...new Array(11).fill(null)];
+    expect(handelMit(s, "FR", 11)).toBe(11);
+    expect(handelMit(s, "NL", 11)).toBeNull();
+    expect(saldo(s, 11)).toBeNull();
+  });
+  it("findet die letzte vollständige Messung", () => {
+    const n = 12;
+    const s = strom(n, 11, { ...nullen(n), solar: [0, 0, ...Array(n - 2).fill(null)] });
+    expect(erzeugtBis(s)).toBe(5); // eine Stunde gilt der letzte Wert weiter
+    s.reihen.windsee = Array(n).fill(null);
+    expect(erzeugtBis(s)).toBe(-1);
+  });
 });
 
 describe("Wetter", () => {
@@ -111,7 +140,7 @@ describe("Wetter", () => {
   it("verlangt ein vollständiges Gitter", () => expect(() => baueGitter(wetter(8, 0).slice(1), T0)).toThrow());
   it("bringt die geschätzte Leistung der Windparks auf die gemessene Summe", () => {
     const orte: Standorte = { stand: "", turbinen: [], wind: [["A", x, y, 6000, 0, 1], ["B", x, y, 4000, 0, 1]], solar: [["S", x, y, 1000]], kraft: [], leistung: { kohle: 30, gas: 40, bio: 10 } }; // prettier-ignore
-    const s = standZu(strom(2, 1, { windland: [4, 4], solar: [11.5, 11.5], kohle: [15, 15], gas: [50, 50] }), 1);
+    const s = standZu(strom(2, 1, { ...nullen(2), windland: [4, 4], solar: [11.5, 11.5], kohle: [15, 15], gas: [50, 50] }), 1);
     const a = schaetze(s, orte, feld, T0);
     expect(a.wind[0] * 6 + a.wind[1] * 4).toBeCloseTo(4, 1);
     expect(a.solar[0]).toBeCloseTo(0.1, 2);

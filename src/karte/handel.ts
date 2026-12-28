@@ -1,5 +1,5 @@
 /** Stromhandel mit den Nachbarn: Lage der Länderschilder und die fließenden Pfeile. */
-import { handelsstelle } from "../rechnung/strom";
+import { handelMit } from "../rechnung/strom";
 import { klemme } from "../rechnung/zahlen";
 import { NACHBARN, type Nachbar } from "../typen";
 import { FARBEN } from "./farben";
@@ -59,11 +59,10 @@ export function zeichneHandel(x: CanvasRenderingContext2D, s: Szene, orte: Recor
   if (!s.strom) return;
   const { ansicht } = s;
   const farben = FARBEN[s.thema];
-  const i = handelsstelle(s.strom, s.zeit);
   const { b: schildB, h: schildH } = schildmass(s);
   x.lineCap = "round";
   for (const land of NACHBARN) {
-    const w = s.strom.handel[land][i];
+    const w = handelMit(s.strom, land, s.zeit);
     if (w == null || Math.abs(w) < KAUM) continue;
     const grenze: Punkt = [ansicht.sx(LAENDER[land].grenze[0]), ansicht.sy(LAENDER[land].grenze[1])];
     const [bx, by] = orte[land];

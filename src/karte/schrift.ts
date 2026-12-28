@@ -1,5 +1,5 @@
 /** Beschriftung: Schilder der Nachbarn, Regelzonen, Städte, Kraftwerke und Windparks. Was nicht frei Platz findet, bleibt weg. */
-import { handelsstelle, zonenwert } from "../rechnung/strom";
+import { handelMit, zonenwert } from "../rechnung/strom";
 import { kart } from "../rechnung/projektion";
 import { de } from "../rechnung/zahlen";
 import { NACHBARN, REGELZONEN, type Nachbar } from "../typen";
@@ -70,10 +70,9 @@ export class Schrift {
   private nachbarn(s: Szene, schilder: Record<Nachbar, Stelle>): void {
     if (!s.strom) return;
     const f = FARBEN[s.thema];
-    const i = handelsstelle(s.strom, s.zeit);
     const { kurz, b: breit, h: hoch } = schildmass(s);
     for (const land of NACHBARN) {
-      const w = s.strom.handel[land][i];
+      const w = handelMit(s.strom, land, s.zeit);
       if (w == null) continue;
       const [a, b] = schilder[land];
       const wenig = Math.abs(w) < KAUM;

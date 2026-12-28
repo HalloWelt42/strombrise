@@ -1,7 +1,7 @@
 <script lang="ts">
   /** Telefon: Zeit und wichtigste Werte immer unten, der Rest kommt als Blatt von unten hoch. */
   import Zahl from "../bausteine/Zahl.svelte";
-  import { de } from "../rechnung/zahlen";
+  import { oderStrich } from "../rechnung/zahlen";
   import { zustand } from "../zustand.svelte";
   import Diagramm from "./Diagramm.svelte";
   import Einzelwert from "./Einzelwert.svelte";
@@ -44,7 +44,7 @@
       <Zeitkopf />
       {#if s}
         <div class="kurzwerte">
-          <Zahl wert={de(s.summe)} einheit="GW" /><Zahl wert={s.preis === null ? "-" : de(s.preis)} einheit="ct" />
+          <Zahl wert={oderStrich(s.summe)} einheit="GW" /><Zahl wert={oderStrich(s.preis)} einheit="ct" />
         </div>
       {/if}
     </div>
