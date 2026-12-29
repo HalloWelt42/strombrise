@@ -97,6 +97,10 @@ export const GERECHNET: [titel: string, text: string][] = [
     "Alter der Daten",
     "Neben dem Diagramm steht je Datensatz, wie viele Stunden sein letzter Messwert zurückliegt. Etwa eine Stunde ist üblich. Ab drei Stunden gilt ein Wert als veraltet und trägt eine kleine Uhr, bis SMARD neue Werte liefert. Summen gelten für den letzten Zeitpunkt, an dem alle Teile bekannt sind.",
   ],
+  [
+    "Fehlende Regelzone",
+    "SMARD bildet die Summe für Deutschland erst, wenn alle vier Regelzonen geliefert haben. Fehlt eine länger als drei Stunden, addiert die Karte die übrigen selbst. Für die fehlende stehen bei Wind, Solar und Verbrauch die Prognose und sonst ihr letzter Messwert. Solche Werte tragen eine kleine Kurve.",
+  ],
   ["Günstigste 3 Stunden", "Das billigste zusammenhängende Fenster im Börsenpreis. Steuern und Netzentgelte sind nicht enthalten."],
   [
     "Wolken",

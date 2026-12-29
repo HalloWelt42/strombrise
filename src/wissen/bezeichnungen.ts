@@ -1,5 +1,5 @@
 /** Namen und Symbole, die an mehreren Stellen der Oberfläche stehen. Symbole sind Zeichen aus Font Awesome Free. */
-import type { Bauart, Ebene, Flaeche } from "../typen";
+import type { Bauart, Ebene, Ersatz, Flaeche } from "../typen";
 import type { Mixart, Satz } from "../rechnung/strom";
 
 export const MIX: Record<Mixart, { name: string; symbol: string }> = {
@@ -22,6 +22,12 @@ export const SAETZE: Record<Satz, { name: string; symbol: string; farbe: string 
   handel: { name: "Handel", symbol: "f362", farbe: "var(--raus)" },
   preis: { name: "Börsenpreis", symbol: "f153", farbe: "var(--preis)" },
 };
+
+/** Sagt, welche Regelzone fehlt und was an ihrer Stelle steht. */
+export const ersatzhinweis = ({ prognose, alt }: Ersatz) =>
+  [prognose.length && `${prognose.join(" und ")} aus der Prognose`, alt.length && `${alt.join(" und ")} mit dem letzten Messwert`]
+    .filter(Boolean)
+    .join(", ");
 
 export const BAUARTEN: Record<Bauart, string> = {
   wind: "Windkraft",

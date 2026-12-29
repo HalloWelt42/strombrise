@@ -1,6 +1,17 @@
 /** Werte zu einem Zeitpunkt, günstigstes Preisfenster und geschätzte Leistung einzelner Anlagen. Reine Rechnung ohne Karte und Netz. */
-import { NACHBARN, type Nachbar, type Regelzone, type Reihe, type Reihenname, type Standorte, type Strom, type Werkklasse } from "../typen";
+import {
+  NACHBARN,
+  type Ersatz,
+  type Nachbar,
+  type Regelzone,
+  type Reihe,
+  type Reihenname,
+  type Standorte,
+  type Strom,
+  type Werkklasse,
+} from "../typen";
 import type { Wetterfeld } from "./wetterfeld";
+import { vereine } from "./ersatz";
 import { klemme, summe } from "./zahlen";
 import { VIERTEL } from "./zeit";
 
@@ -56,6 +67,8 @@ export interface Stand {
   co2: number | null;
   /** Alter der Messwerte in Viertelstunden, in der Prognose leer */
   alter: Partial<Record<Mixart | "summe" | "last", number | null>>;
+  /** Werte, in denen Regelzonen ersetzt sind */
+  ersatz: Partial<Record<Mixart | "summe" | "last", Ersatz>>;
 }
 
 /** Summe, die es nur gibt, wenn kein Teil fehlt */
@@ -88,7 +101,13 @@ function vorhergesagtZu(s: Strom, i: number): Stand {
   const gesamt = w("p_alles");
   const alles = gesamt === null || beide === null ? null : Math.max(gesamt, beide);
   const mix = { wind, solar, rest: alles === null || beide === null ? null : alles - beide };
-  return { i, mess: false, mix, land, see, summe: alles, last: w("p_last"), preis: s.reihen.preis[i], erneuerbar: anteil(beide, alles), co2: null, alter: {} }; // prettier-ignore
+  return { i, mess: false, mix, land, see, summe: alles, last: w("p_last"), preis: s.reihen.preis[i], erneuerbar: anteil(beide, alles), co2: null, alter: {}, ersatz: {} }; // prettier-ignore
+}
+
+/** Ersatz, der in den letzten Werten dieser Reihen bis zur Stelle i steckt */
+function ersatzIn(s: Strom, namen: Reihenname[], i: number): Ersatz | undefined {
+  const j = gemeinsam(reihenAus(s, namen), i);
+  return vereine(namen.map((name) => { const e = s.ersatz[name]; return e && j >= e.ab ? e : undefined; })); // prettier-ignore
 }
 
 function gemessenZu(s: Strom, i: number): Stand {
@@ -112,11 +131,19 @@ function gemessenZu(s: Strom, i: number): Stand {
     erneuerbar: anteil(ganz(ERNEUERBAR.map(dann)), alles.wert),
     co2: anteil(gramm, alles.wert),
     alter: { ...je((m) => m.alter), summe: alles.alter, last: last.alter },
+    ersatz: {
+      ...Object.fromEntries(Object.entries(TEILE).map(([art, namen]) => [art, ersatzIn(s, namen, i)])),
+      summe: ersatzIn(s, ERZEUGUNG, i),
+      last: ersatzIn(s, ["last"], i),
+    },
   };
 }
 
 /** Letzte Stelle, bis zu der die gemessene Erzeugung vollständig ist; -1, wenn es keine gibt */
 export const erzeugtBis = (s: Strom) => gemeinsam(reihenAus(s, ERZEUGUNG), s.jetzt);
+
+/** Stelle, ab der in der gemessenen Erzeugung Regelzonen ersetzt sind; ohne Ersatz unendlich */
+export const ersetztAb = (s: Strom) => vereine(ERZEUGUNG.map((name) => s.ersatz[name]))?.ab ?? Infinity;
 
 /** Stelle, an der der Handel mit allen Nachbarn bekannt ist, höchstens eine Stunde zurück. Fehlt ein Land länger, warten die übrigen nicht darauf. */
 export function handelsstelle(s: Strom, zeit: number): number {
@@ -134,6 +161,11 @@ export const zonenwert = (s: Strom, zone: Regelzone, zeit: number) => {
 };
 
 export type Satz = keyof typeof TEILE | "last" | "handel" | "preis";
+/** Ersatz je Datensatz zur aktuellen Uhrzeit */
+export const ersatzJeSatz = (s: Strom): Partial<Record<Satz, Ersatz>> => {
+  const { wind, solar, bio, gas, kohle, last } = gemessenZu(s, s.jetzt).ersatz;
+  return { wind, solar, bio, gas, kohle, last };
+};
 /** Alter jedes Datensatzes zur aktuellen Uhrzeit in Viertelstunden */
 export function alterJeSatz(s: Strom): Record<Satz, number | null> {
   const { wind, solar, bio, gas, kohle, last } = gemessenZu(s, s.jetzt).alter;

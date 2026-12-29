@@ -399,7 +399,7 @@
 }
 #datenalter li {
   display: grid;
-  grid-template-columns: 1.3rem 2.4rem;
+  grid-template-columns: 1.3rem 3.4rem;
   align-items: center;
   gap: 0.35rem;
   text-align: right;
@@ -408,11 +408,12 @@
   text-align: center;
 }
 #datenalter .alt,
-.veraltet {
+.kennzeichen.alt {
   color: var(--akzent);
   font-weight: 600;
 }
-.veraltet {
+.kennzeichen {
+  margin-left: 0.2em;
   font-size: 0.8em;
 }
 .nurvorlesen {
@@ -437,6 +438,11 @@
   background: var(--akzent);
 }
 .mess {
+  stroke: var(--mulde);
+  stroke-width: 0.8;
+}
+.teils {
+  opacity: 0.8;
   stroke: var(--mulde);
   stroke-width: 0.8;
 }

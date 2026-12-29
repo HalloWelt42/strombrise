@@ -1,9 +1,10 @@
 /** Strommarktdaten der Bundesnetzagentur (SMARD.de, CC BY 4.0). Je Reihe und Woche eine Datei, Werte in MWh je Viertelstunde. */
 import { Abruffehler, holeJson } from "../abruf";
 import { gemerkt } from "../bestand";
+import { haengt, letzteZeit, setzeFort, vereine, type Werte } from "../rechnung/ersatz";
 import { seitRunde } from "../rechnung/takt";
 import { STUNDE, TAG, VIERTEL } from "../rechnung/zeit";
-import { NACHBARN, REGELZONEN, type Nachbar, type Regelzone, type Reihe, type Reihenname, type Strom } from "../typen";
+import { NACHBARN, REGELZONEN, type Ersatz, type Nachbar, type Regelzone, type Reihe, type Reihenname, type Strom } from "../typen";
 
 const BASIS = "https://www.smard.de/app/chart_data";
 const WOCHE = 7 * TAG;
@@ -59,7 +60,6 @@ const ZONENERZEUGUNG = [4067, 4068, 1225, 1223, 4069, 4071, 4066, 1226];
 const GIBT_ES_NICHT: Partial<Record<Regelzone, number[]>> = { Amprion: [1225], TransnetBW: [1225, 1223] };
 
 type Rohreihe = [zeit: number, wert: number | null][];
-type Werte = Map<number, number>;
 
 const wochen = () =>
   gemerkt("smard/wochen", seitRunde(), async () =>
@@ -100,8 +100,6 @@ async function gemessene(filter: number[], gebiet: string, jede: (laden: Promise
   return werte.every((w) => w.size) ? werte : Promise.all(filter.map((f) => reihe(f, gebiet, 1)));
 }
 
-const letzteZeit = (r: Werte) => Math.max(...r.keys());
-
 /**
  * Addiert Reihen im Raster. Fehlt mittendrin eine einzelne, zählt sie null; fehlen alle, bleibt die Lücke. Ist eine Reihe noch
  * nicht so weit wie die anderen, endet die Summe mit ihr: Ein Teil der Summe gälte sonst als letzter Messwert.
@@ -136,11 +134,40 @@ export async function ladeStrom(fortschritt: (anteil: number) => void = () => {}
     Promise.all(prognose.map((f) => zaehle(reihe(f, DE)))),
   ]);
   const werte = [...gemessen, ...vorhergesagt];
-  return raster(new Map(nummern.map((f, i) => [f, werte[i]])), preise, Date.now());
+  const roh = new Map(nummern.map((f, i) => [f, werte[i]]));
+  const uhr = Date.now();
+  // ohne die Zonen bleibt der letzte Stand der Summe, mit seinem Alter
+  const ersatz = await ersetze(roh, uhr).catch(() => new Map<number, Ersatz>());
+  return raster(roh, preise, uhr, ersatz);
+}
+
+/** Prognose je gemessener Reihe, soweit SMARD eine hat */
+const VORHERSAGE: Record<number, number> = { 4067: 123, 1225: 3791, 4068: 125, [LAST]: 411 };
+/** Reihen der Erzeugung und des Verbrauchs; den Handel gibt es nicht je Zone */
+const JE_ZONE = [...new Set([...GEMESSEN.filter((name) => name !== "pump").flatMap((name) => FILTER[name])])];
+
+/** Hängt eine Deutschland-Summe, tritt die Summe der Regelzonen an ihre Stelle. Nur dann werden die Zonen geladen. */
+async function ersetze(roh: Map<number, Werte>, uhr: number): Promise<Map<number, Ersatz>> {
+  const haengend = JE_ZONE.filter((f) => haengt(roh.get(f)!, uhr));
+  const ergebnis = new Map<number, Ersatz>();
+  await Promise.all(
+    haengend.map(async (f) => {
+      const gebiete = REGELZONEN.filter((zone) => !GIBT_ES_NICHT[zone]?.includes(f));
+      const zonen = gebiete.map(async (zone) => {
+        const [gemessen, prognose] = await Promise.all([reihe(f, zone, 1), VORHERSAGE[f] ? reihe(VORHERSAGE[f], zone, 1) : undefined]);
+        return { zone, gemessen, prognose };
+      });
+      const neu = setzeFort(roh.get(f)!, await Promise.all(zonen), uhr);
+      if (!neu) return;
+      roh.set(f, neu.werte);
+      ergebnis.set(f, neu.ersatz);
+    }),
+  );
+  return ergebnis;
 }
 
 /** Ordnet die Rohwerte in das gemeinsame Raster ein. */
-export function raster(roh: Map<number, Werte>, preise: Werte, uhr: number): Strom {
+export function raster(roh: Map<number, Werte>, preise: Werte, uhr: number, ersetzt: ReadonlyMap<number, Ersatz> = new Map()): Strom {
   if (![...roh.values()].some((r) => r.size)) throw new Error("SMARD liefert gerade keine Werte");
   const jetzt = Math.floor(uhr / VIERTEL) * VIERTEL;
   const t0 = jetzt - ZURUECK - VORLAUF;
@@ -156,7 +183,12 @@ export function raster(roh: Map<number, Werte>, preise: Werte, uhr: number): Str
   const reihen = Object.fromEntries(Object.entries(FILTER).map(([name, filter]) => [name, aus(filter)])) as Record<Reihenname, Reihe>;
   reihen.preis = addiere([preise], t0, n, EURO_JE_MWH_IN_CENT);
   const handel = Object.fromEntries(NACHBARN.map((l) => [l, aus(HANDEL[l])])) as Record<Nachbar, Reihe>;
-  return { t0, n, ab: VORLAUF / VIERTEL, jetzt: (jetzt - t0) / VIERTEL, reihen, handel, zonen: {} };
+  const ersatz: Strom["ersatz"] = {};
+  for (const name of NAMEN) {
+    const e = vereine(FILTER[name].map((f) => ersetzt.get(f)));
+    if (e) ersatz[name] = { ...e, ab: (e.ab - t0) / VIERTEL };
+  }
+  return { t0, n, ab: VORLAUF / VIERTEL, jetzt: (jetzt - t0) / VIERTEL, reihen, ersatz, handel, zonen: {} };
 }
 
 /** Erzeugung minus Verbrauch je Regelzone, nur auf Wunsch geladen */

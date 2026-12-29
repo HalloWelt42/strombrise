@@ -1,6 +1,6 @@
 <script lang="ts">
   /** Erzeugung, Verbrauch und Preis über die Zeit. Zugleich der Regler für den Zeitpunkt auf der Karte. */
-  import { erzeugtBis, FENSTER, gemeinsam, zeitpunkt } from "../rechnung/strom";
+  import { ersetztAb, erzeugtBis, FENSTER, gemeinsam, zeitpunkt } from "../rechnung/strom";
   import { de, klemme } from "../rechnung/zahlen";
   import { datum, uhrzeit, VIERTEL } from "../rechnung/zeit";
   import type { Reihe, Reihenname, Strom } from "../typen";
@@ -63,8 +63,10 @@
       });
     };
     const bekannt = erzeugtBis(s);
+    const wechsel = klemme(ersetztAb(s), anfang, Math.max(anfang, bekannt));
     const flaechen = [
-      ...(bekannt > anfang ? gestapelt(gemessen, anfang, bekannt) : []).map((f) => ({ ...f, klasse: "mess" })),
+      ...(bekannt > anfang ? gestapelt(gemessen, anfang, wechsel) : []).map((f) => ({ ...f, klasse: "mess" })),
+      ...(bekannt > wechsel ? gestapelt(gemessen, wechsel, bekannt) : []).map((f) => ({ ...f, klasse: "teils" })),
       ...gestapelt(prognose, Math.max(anfang, bekannt), s.n - 1).map((f) => ({ ...f, klasse: "prog" })),
     ];
     const { last, p_last: lastVoraus } = s.reihen;

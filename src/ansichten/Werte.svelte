@@ -1,8 +1,8 @@
 <script lang="ts">
   /** Werte für ganz Deutschland zum gewählten Zeitpunkt */
+  import Kennzeichen from "../bausteine/Kennzeichen.svelte";
   import Rinne from "../bausteine/Rinne.svelte";
   import Symbol from "../bausteine/Symbol.svelte";
-  import Veraltet from "../bausteine/Veraltet.svelte";
   import Zahl from "../bausteine/Zahl.svelte";
   import Zeile from "../bausteine/Zeile.svelte";
   import { FENSTER, saldo, zeitpunkt, type Mixart } from "../rechnung/strom";
@@ -12,6 +12,7 @@
   import { zustand } from "../zustand.svelte";
 
   const s = $derived(zustand.stand);
+  const art = $derived(!s?.mess ? "Prognose" : s.ersatz.summe || s.ersatz.last ? "Teils geschätzt" : "Messwert");
   const mix = $derived((Object.keys(MIX) as Mixart[]).flatMap((art) => {
     const gw = s?.mix[art];
     return gw === undefined ? [] : [{ art, gw }];
@@ -25,23 +26,23 @@
 {#if s && zustand.strom}
   <header class="kopfzeile">
     <h2>Deutschland</h2>
-    <span class="art">{s.mess ? "Messwert" : "Prognose"}</span>
+    <span class="art">{art}</span>
   </header>
   <div class="paar">
-    <div><small>Erzeugung <Veraltet alter={s.alter.summe} /></small><Zahl wert={oderStrich(s.summe)} einheit="GW" gross /></div>
-    <div><small>Verbrauch <Veraltet alter={s.alter.last} /></small><Zahl wert={oderStrich(s.last)} einheit="GW" gross /></div>
+    <div><small>Erzeugung <Kennzeichen alter={s.alter.summe} ersatz={s.ersatz.summe} /></small><Zahl wert={oderStrich(s.summe)} einheit="GW" gross /></div>
+    <div><small>Verbrauch <Kennzeichen alter={s.alter.last} ersatz={s.ersatz.last} /></small><Zahl wert={oderStrich(s.last)} einheit="GW" gross /></div>
   </div>
   <div class="mix">
     {#each mix as { art, gw } (art)}
       <div class="mixzeile">
-        <span>{MIX[art].name} <Veraltet alter={s.alter[art]} /></span><span class="w">{oderStrich(gw)}</span><Rinne anteil={(gw ?? 0) / groesster} farbe="var(--k-{art})" />
+        <span>{MIX[art].name} <Kennzeichen alter={s.alter[art]} ersatz={s.ersatz[art]} /></span><span class="w">{oderStrich(gw)}</span><Rinne anteil={(gw ?? 0) / groesster} farbe="var(--k-{art})" />
       </div>
     {/each}
   </div>
   <div class="werte">
-    <Zeile name={s.mess ? "Erneuerbar" : "Wind und Solar"} wert={oderStrich(s.erneuerbar, 0, 100)} einheit="%" alter={s.alter.summe} />
+    <Zeile name={s.mess ? "Erneuerbar" : "Wind und Solar"} wert={oderStrich(s.erneuerbar, 0, 100)} einheit="%" alter={s.alter.summe} ersatz={s.ersatz.summe} />
     {#if s.mess}
-      <Zeile name="CO2, geschätzt" wert={oderStrich(s.co2, 0)} einheit="g/kWh" alter={s.alter.summe} />
+      <Zeile name="CO2, geschätzt" wert={oderStrich(s.co2, 0)} einheit="g/kWh" alter={s.alter.summe} ersatz={s.ersatz.summe} />
       <Zeile name={handel === null ? "Export oder Import" : handel >= 0 ? "Export" : "Import"} wert={oderStrich(handel === null ? null : Math.abs(handel))} einheit="GW" alter={austausch?.alter} />
     {/if}
   </div>

@@ -63,6 +63,16 @@ export type Nachbar = (typeof NACHBARN)[number];
 export const REGELZONEN = ["50Hertz", "TenneT", "Amprion", "TransnetBW"] as const;
 export type Regelzone = (typeof REGELZONEN)[number];
 
+/** Eine Summe, in der Regelzonen ohne aktuelle Messung ersetzt sind */
+export interface Ersatz {
+  /** Beginn: in den Rohdaten ein Zeitpunkt, in Strom eine Stelle im Raster */
+  ab: number;
+  /** Zonen, für die die Prognose steht */
+  prognose: Regelzone[];
+  /** Zonen, für die der letzte Messwert weiter gilt */
+  alt: Regelzone[];
+}
+
 /** Strom im Viertelstundenraster bis zum Ende der bekannten Preise. Leistung in GW, Preis in ct/kWh. */
 export interface Strom {
   t0: number;
@@ -72,6 +82,7 @@ export interface Strom {
   /** Viertelstunde der Uhr, unabhängig davon, wie weit die Messwerte reichen */
   jetzt: number;
   reihen: Record<Reihenname, Reihe>;
+  ersatz: Partial<Record<Reihenname, Ersatz>>;
   /** Export positiv, Import negativ */
   handel: Record<Nachbar, Reihe>;
   /** Überschuss positiv; leer, solange die Ebene aus ist */

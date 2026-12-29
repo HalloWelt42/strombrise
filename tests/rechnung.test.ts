@@ -20,6 +20,7 @@ import { STUNDE, TAG, VIERTEL } from "../src/rechnung/zeit";
 import { addiere, raster, wochenalter } from "../src/quellen/smard";
 import { radarzeiten } from "../src/quellen/radar";
 import { MINDESTALTER_MS, wolkenzeiten } from "../src/quellen/satellit";
+import { haengt, setzeFort, type Zonenwerte } from "../src/rechnung/ersatz";
 import { abRunde, DICHT_MS, seitRunde } from "../src/rechnung/takt";
 import { NACHBARN, REIHEN, type Nachbar, type Reihe, type Reihenname, type Standorte, type Strom } from "../src/typen";
 
@@ -29,7 +30,7 @@ function strom(n: number, jetzt: number, werte: Partial<Record<Reihenname, Reihe
   const leer = () => new Array<number | null>(n).fill(null);
   const reihen = Object.fromEntries(REIHEN.map((r) => [r, werte[r] ?? leer()])) as Record<Reihenname, Reihe>;
   const handel = Object.fromEntries(NACHBARN.map((l) => [l, new Array(n).fill(1)])) as Record<Nachbar, Reihe>;
-  return { t0: T0, n, ab: 0, jetzt, reihen, handel, zonen: {} };
+  return { t0: T0, n, ab: 0, jetzt, reihen, ersatz: {}, handel, zonen: {} };
 }
 
 /** Alle Reihen bekannt und null; einzelne überschreibt der Test */
@@ -151,6 +152,49 @@ describe("Strom", () => {
     expect(erzeugtBis(s)).toBe(1);
     s.reihen.windsee = Array(n).fill(null);
     expect(erzeugtBis(s)).toBe(-1);
+  });
+});
+
+describe("Ersatz", () => {
+  const uhr = T0 + 10 * STUNDE;
+  const reihe = (wert: number, bis: number) => new Map(Array.from({ length: bis * 4 + 1 }, (_, i) => [T0 + i * VIERTEL, wert]));
+  const zonen = (prognose?: Map<number, number>): Zonenwerte[] => [
+    { zone: "50Hertz", gemessen: reihe(1, 9) },
+    { zone: "Amprion", gemessen: reihe(2, 9.25) },
+    { zone: "TenneT", gemessen: reihe(4, 2), prognose },
+  ];
+  it("ersetzt nur die fehlende Zone, durch die Prognose", () => {
+    const neu = setzeFort(reihe(7, 2), zonen(reihe(5, 24)), uhr)!;
+    expect(neu.werte.get(T0 + 2 * STUNDE)).toBe(7);
+    expect(neu.werte.get(T0 + 9 * STUNDE)).toBe(1 + 2 + 5);
+    expect(neu.werte.has(T0 + 9 * STUNDE + VIERTEL)).toBe(false); // so weit sind noch nicht alle
+    expect(neu.ersatz).toEqual({ ab: T0 + 2 * STUNDE + VIERTEL, prognose: ["TenneT"], alt: [] });
+  });
+  it("nimmt ohne Prognose den letzten Messwert der Zone", () => {
+    const neu = setzeFort(reihe(7, 2), zonen(), uhr)!;
+    expect(neu.werte.get(T0 + 9 * STUNDE)).toBe(1 + 2 + 4);
+    expect(neu.ersatz.alt).toEqual(["TenneT"]);
+  });
+  it("lässt eine laufende Summe in Ruhe und schätzt nicht, wenn die meisten Zonen fehlen", () => {
+    expect(haengt(reihe(7, 9), uhr)).toBe(false);
+    expect(setzeFort(reihe(7, 9), zonen(), uhr)).toBeNull();
+    expect(
+      setzeFort(
+        reihe(7, 2),
+        zonen()
+          .slice(1)
+          .concat({ zone: "TransnetBW", gemessen: reihe(1, 1) }),
+        uhr,
+      ),
+    ).toBeNull();
+  });
+  it("kennzeichnet nur Werte aus der Zeit des Ersatzes", () => {
+    const s = strom(8, 7, nullen(8));
+    s.ersatz.windland = { ab: 4, prognose: ["TenneT"], alt: [] };
+    expect(standZu(s, 3).ersatz.wind).toBeUndefined();
+    expect(standZu(s, 5).ersatz.wind?.prognose).toEqual(["TenneT"]);
+    expect(standZu(s, 5).ersatz.summe?.prognose).toEqual(["TenneT"]);
+    expect(standZu(s, 5).ersatz.kohle).toBeUndefined();
   });
 });
 
