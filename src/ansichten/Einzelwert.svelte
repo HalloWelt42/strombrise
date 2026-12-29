@@ -21,13 +21,13 @@
     return () => cancelAnimationFrame(id);
   });
 
-  function verlauf(r: Reihe, bis: number): { punkte: string; null0: number } {
-    const teil = r.slice(0, bis + 1);
+  function verlauf(r: Reihe, ab: number, bis: number): { punkte: string; null0: number } {
+    const teil = r.slice(ab, bis + 1);
     const werte = teil.filter((v) => v !== null);
     const oben = Math.max(0.1, ...werte);
     const unten = Math.min(0, ...werte);
     const y = (v: number) => 4 + ((oben - v) / (oben - unten)) * (H - 8);
-    return { punkte: teil.flatMap((v, i) => (v === null ? [] : [`${(i / bis) * B},${y(v)}`])).join(" "), null0: y(0) };
+    return { punkte: teil.flatMap((v, i) => (v === null ? [] : [`${(i / (bis - ab)) * B},${y(v)}`])).join(" "), null0: y(0) };
   }
 </script>
 
@@ -38,7 +38,7 @@
   </header>
   {#if b.art === "land"}
     {#if b.gw !== null && zustand.strom}
-      {@const v = verlauf(zustand.strom.handel[b.i], zustand.strom.jetzt)}
+      {@const v = verlauf(zustand.strom.handel[b.i], zustand.strom.ab, zustand.strom.jetzt)}
       <div class="paar">
         <div><small>{b.gw >= 0 ? "Export" : "Import"}</small><Zahl wert={de(Math.abs(b.gw))} einheit="GW" gross /></div>
       </div>

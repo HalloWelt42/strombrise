@@ -1,10 +1,11 @@
 <script lang="ts">
   /** Erzeugung, Verbrauch und Preis über die Zeit. Zugleich der Regler für den Zeitpunkt auf der Karte. */
-  import { erzeugtBis, FENSTER, zeitpunkt } from "../rechnung/strom";
+  import { erzeugtBis, FENSTER, gemeinsam, zeitpunkt } from "../rechnung/strom";
   import { de, klemme } from "../rechnung/zahlen";
   import { datum, uhrzeit, VIERTEL } from "../rechnung/zeit";
   import type { Reihe, Reihenname, Strom } from "../typen";
   import { zustand } from "../zustand.svelte";
+  import Datenalter from "./Datenalter.svelte";
 
   const LINKS = 58;
   const FUSS = 16;
@@ -48,8 +49,9 @@
   const bild = $derived.by(() => {
     const s = zustand.strom;
     if (!s || !breite || !hoehe) return null;
+    const { ab: anfang } = s;
     const { gemessen, prognose } = schichten(s);
-    const x = (i: number) => LINKS + (i / (s.n - 1)) * (breite - LINKS);
+    const x = (i: number) => LINKS + ((i - anfang) / (s.n - 1 - anfang)) * (breite - LINKS);
     const preisHoehe = Math.round(hoehe * 0.3);
     const unten = hoehe - preisHoehe - 26;
     const gestapelt = (l: Schicht[], ab: number, bis: number) => {
@@ -62,12 +64,13 @@
     };
     const bekannt = erzeugtBis(s);
     const flaechen = [
-      ...(bekannt > 0 ? gestapelt(gemessen, 0, bekannt) : []).map((f) => ({ ...f, klasse: "mess" })),
-      ...gestapelt(prognose, Math.max(0, bekannt), s.n - 1).map((f) => ({ ...f, klasse: "prog" })),
+      ...(bekannt > anfang ? gestapelt(gemessen, anfang, bekannt) : []).map((f) => ({ ...f, klasse: "mess" })),
+      ...gestapelt(prognose, Math.max(anfang, bekannt), s.n - 1).map((f) => ({ ...f, klasse: "prog" })),
     ];
-    const last = s.reihen.last.slice(0, s.jetzt + 1);
-    const lastVoraus = s.reihen.p_last;
-    const hoechste = Math.max(10, ...flaechen.flatMap((f) => f.decke), ...last.map((v) => v ?? 0), ...lastVoraus.map((v) => v ?? 0)) * 1.06;
+    const { last, p_last: lastVoraus } = s.reihen;
+    const lastBis = Math.max(anfang, gemeinsam([last], s.jetzt));
+    const sichtbar = (r: Reihe) => r.slice(anfang).map((v) => v ?? 0);
+    const hoechste = Math.max(10, ...flaechen.flatMap((f) => f.decke), ...sichtbar(last), ...sichtbar(lastVoraus)) * 1.06;
     const y = (v: number) => 6 + (1 - v / hoechste) * (unten - 6);
     const p = (i: number, v: number) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`;
     const strecke = (ab: number, bis: number) => Array.from({ length: bis - ab + 1 }, (_, k) => ab + k);
@@ -79,27 +82,27 @@
     const schritt = y(0) - y(20) < 15 ? 40 : 20;
     const stufen = strecke(1, Math.floor(hoechste / schritt)).map((n) => ({ gw: n * schritt, y: y(n * schritt) }));
 
-    const preise = s.reihen.preis.filter((v) => v !== null);
+    const preise = s.reihen.preis.slice(anfang).filter((v) => v !== null);
     const teuerster = Math.max(...preise, 1);
     const billigster = Math.min(0, ...preise);
     const py = (v: number) => unten + 14 + ((teuerster - v) / (teuerster - billigster)) * (preisHoehe - 6);
     const g = zustand.guenstig;
-    const balken = strecke(0, Math.floor((s.n - 1) / PREISBLOCK)).flatMap((k) => {
-      const i = k * PREISBLOCK;
+    const balken = strecke(0, Math.floor((s.n - 1 - anfang) / PREISBLOCK)).flatMap((k) => {
+      const i = anfang + k * PREISBLOCK;
       const teil = s.reihen.preis.slice(i, i + PREISBLOCK).filter((v) => v !== null);
       if (!teil.length) return [];
       const m = teil.reduce((a, b) => a + b, 0) / teil.length;
       const mitte = i + PREISBLOCK / 2;
       return {
         x: x(i) + 1,
-        b: Math.max(1, Math.min(x(PREISBLOCK) - x(0), breite - x(i)) - 2),
+        b: Math.max(1, Math.min(x(anfang + PREISBLOCK) - x(anfang), breite - x(i)) - 2),
         y: Math.min(py(m), py(0)),
         h: Math.max(1.5, Math.abs(py(m) - py(0))),
         gut: g !== null && mitte >= g.i && mitte < g.i + FENSTER,
       };
     });
-    const enge = breite / ((s.n * VIERTEL) / 86_400_000) < 240;
-    const zeiten = strecke(0, s.n - 1).flatMap((i) => {
+    const enge = breite / (((s.n - anfang) * VIERTEL) / 86_400_000) < 240;
+    const zeiten = strecke(anfang, s.n - 1).flatMap((i) => {
       const ms = zeitpunkt(s, i);
       const t = uhrzeit(ms);
       const tagesanfang = t === "00:00";
@@ -112,8 +115,8 @@
         art, klasse,
         d: `M${strecke(ab, bis).map((i) => p(i, decke[i])).join("L")}L${strecke(ab, bis).reverse().map((i) => p(i, boden[i])).join("L")}Z`,
       })),
-      last: linie(last, 0),
-      lastVoraus: linie(lastVoraus, s.jetzt),
+      last: linie(last, anfang),
+      lastVoraus: linie(lastVoraus, lastBis),
       jetzt: x(s.jetzt),
       preismarken: [{ y: py(teuerster) + 9, wort: `${de(teuerster, 0)} ct` }, { y: py(0) + 1, wort: "0" }],
     }; // prettier-ignore
@@ -121,8 +124,8 @@
 
   function ziehe(e: PointerEvent): void {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const n = zustand.strom?.n ?? 1;
-    zustand.springe(Math.round(klemme((e.clientX - r.left - LINKS) / (r.width - LINKS), 0, 1) * (n - 1)));
+    const { ab, n } = zustand.strom ?? { ab: 0, n: 1 };
+    zustand.springe(Math.round(ab + klemme((e.clientX - r.left - LINKS) / (r.width - LINKS), 0, 1) * (n - 1 - ab)));
   }
   function taste(e: KeyboardEvent): void {
     const weiter = TASTEN[e.key];
@@ -133,16 +136,17 @@
 </script>
 
 <div class="schirm">
+  <Datenalter />
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
     id="verlauf"
     role="slider"
     tabindex="0"
     aria-label="Zeitpunkt"
-    aria-valuemin="0"
+    aria-valuemin={zustand.strom?.ab ?? 0}
     aria-valuemax={(zustand.strom?.n ?? 1) - 1}
     aria-valuenow={zustand.viertel}
-    aria-valuetext="{datum(zustand.ms)} {uhrzeit(zustand.ms)}"
+    aria-valuetext="{datum(zustand.anzeige)} {uhrzeit(zustand.anzeige)}"
     bind:clientWidth={breite}
     bind:clientHeight={hoehe}
     onpointerdown={(e) => {

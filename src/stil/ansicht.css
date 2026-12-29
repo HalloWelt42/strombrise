@@ -370,6 +370,8 @@
 }
 .schirm {
   position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   border-radius: var(--rundung-klein);
   background: var(--schirm-glanz), var(--mulde);
   padding: 0.3rem 0.5rem 0.25rem 0;
@@ -382,6 +384,43 @@
   border-radius: inherit;
   box-shadow: var(--schirm-rand);
   pointer-events: none;
+}
+#datenalter {
+  display: grid;
+  line-height: 1.15;
+  align-content: space-evenly;
+  margin: 0;
+  padding: 0 0.7rem 0 0.8rem;
+  border-right: 1px solid var(--linie);
+  list-style: none;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--leise);
+}
+#datenalter li {
+  display: grid;
+  grid-template-columns: 1.3rem 2.4rem;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: right;
+}
+#datenalter .satz {
+  text-align: center;
+}
+#datenalter .alt,
+.veraltet {
+  color: var(--akzent);
+  font-weight: 600;
+}
+.veraltet {
+  font-size: 0.8em;
+}
+.nurvorlesen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 #verlauf {
   position: relative;
@@ -559,6 +598,10 @@
 /* Wenig Höhe, auch durch große Schrift */
 [data-flach="ja"] #verlauf {
   height: 7rem;
+}
+[data-flach="ja"] #datenalter {
+  grid-template-columns: auto auto;
+  column-gap: 0.7rem;
 }
 [data-flach="ja"] #seite {
   padding-block: 0.55rem 0.7rem;

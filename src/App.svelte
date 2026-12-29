@@ -54,13 +54,13 @@
   });
   let vorher: { ms: number; aufJetzt: boolean } | null = null;
   $effect(() => {
-    if (!daten.strom) return;
+    if (!zustand.strom) return;
     untrack(() => zustand.ordneZeit(vorher));
   });
   $effect(() => {
-    vorher = daten.strom ? { ms: zustand.ms, aufJetzt: zustand.viertel === zustand.jetzt } : null;
+    vorher = zustand.strom ? { ms: zustand.ms, aufJetzt: zustand.aufJetzt } : null;
   });
-  $effect(() => zustand.karte?.setze({ strom: daten.strom, feld: daten.feld, bilder: daten.bilder, zeit: zustand.zeit }));
+  $effect(() => zustand.karte?.setze({ strom: zustand.strom, feld: daten.feld, bilder: daten.bilder, zeit: zustand.zeit }));
   $effect(() => zustand.karte?.setze({ ebenen: new Set(zustand.ebenen), flaeche: zustand.flaeche, wahl: zustand.wahl }));
   $effect(() => zustand.karte?.setze({ zeichner: zustand.zeichner, dichte: zustand.dichte }));
   $effect(() => {

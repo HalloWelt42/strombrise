@@ -3,7 +3,7 @@ import { STUNDE, VIERTEL } from "./zeit";
 
 /** SMARD schreibt den Verbrauch 5 bis 11 Minuten nach der Viertelstunde neu, ohne feste Minute (gemessen am 24.12.2026). */
 const VERSATZ_MS = 13 * 60_000;
-/** Die Karte steht auf dem jüngsten Messwert vom Strom. So weit zurück liegen die Bilder dicht, damit es für ihn immer eines gibt. */
+/** So weit zurück liegt zu jeder Viertelstunde ein Bild. */
 export const DICHT_MS = 2 * STUNDE;
 
 const beginn = (jetzt: number) => Math.floor((jetzt - VERSATZ_MS) / VIERTEL) * VIERTEL + VERSATZ_MS;

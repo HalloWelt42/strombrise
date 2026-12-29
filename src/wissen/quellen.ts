@@ -93,6 +93,10 @@ export const GERECHNET: [titel: string, text: string][] = [
     "Für Kohle-, Gas-, Öl- und Abfallkraftwerke nennt das Register nur den Landkreis. Steht der Ort im Namen, liegt das Zeichen dort, in kreisfreien Städten in der Stadtmitte. Alle übrigen sind je Landkreis zusammengefasst und so gekennzeichnet.",
   ],
   ["CO2 je Kilowattstunde", "Aus dem Strommix und den Werten des Umweltbundesamts je Brennstoff gerechnet."],
+  [
+    "Alter der Daten",
+    "Neben dem Diagramm steht je Datensatz, wie viele Stunden sein letzter Messwert zurückliegt. Etwa eine Stunde ist üblich. Ab drei Stunden gilt ein Wert als veraltet und trägt eine kleine Uhr, bis SMARD neue Werte liefert. Summen gelten für den letzten Zeitpunkt, an dem alle Teile bekannt sind.",
+  ],
   ["Günstigste 3 Stunden", "Das billigste zusammenhängende Fenster im Börsenpreis. Steuern und Netzentgelte sind nicht enthalten."],
   [
     "Wolken",

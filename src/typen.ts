@@ -63,11 +63,13 @@ export type Nachbar = (typeof NACHBARN)[number];
 export const REGELZONEN = ["50Hertz", "TenneT", "Amprion", "TransnetBW"] as const;
 export type Regelzone = (typeof REGELZONEN)[number];
 
-/** Strom im Viertelstundenraster: 24 Stunden zurück bis zum Ende der bekannten Preise. Leistung in GW, Preis in ct/kWh. */
+/** Strom im Viertelstundenraster bis zum Ende der bekannten Preise. Leistung in GW, Preis in ct/kWh. */
 export interface Strom {
   t0: number;
   n: number;
-  /** letzte Viertelstunde mit gemessenem Verbrauch */
+  /** Beginn der Anzeige; davor liegt der Vorlauf, in dem sich bei Ausfällen der Quelle die letzten Messwerte finden */
+  ab: number;
+  /** Viertelstunde der Uhr, unabhängig davon, wie weit die Messwerte reichen */
   jetzt: number;
   reihen: Record<Reihenname, Reihe>;
   /** Export positiv, Import negativ */

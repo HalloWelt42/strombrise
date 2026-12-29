@@ -146,6 +146,17 @@
   width: 2.75rem;
   height: 2.75rem;
 }
+[data-handy="ja"] .schirm {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-handy="ja"] #datenalter {
+  grid-template: auto / repeat(4, auto);
+  grid-auto-flow: row;
+  justify-content: space-between;
+  gap: 0.2rem 0.4rem;
+  padding: 0.25rem 0.3rem 0.4rem 0.6rem;
+  border-right: 0;
+}
 [data-handy="ja"] #verlauf {
   height: 9rem;
 }

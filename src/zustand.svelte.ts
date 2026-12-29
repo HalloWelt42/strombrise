@@ -3,8 +3,9 @@ import { SvelteSet } from "svelte/reactivity";
 import { Daten } from "./daten.svelte";
 import { Karte, type Beschreibung } from "./karte/karte";
 import { bildpunktdichte, Zeichner } from "./karte/zeichner";
-import { guenstigstes, standZu, zeitpunkt } from "./rechnung/strom";
+import { guenstigstes, mitUhr, standZu, zeitpunkt } from "./rechnung/strom";
 import { klemme } from "./rechnung/zahlen";
+import { VIERTEL } from "./rechnung/zeit";
 import type { Bauart, Ebene, Flaeche, Thema, Wahl } from "./typen";
 import { EBENEN, FLAECHEN } from "./wissen/bezeichnungen";
 import { TECHNIK } from "./wissen/technik";
@@ -21,8 +22,7 @@ const HANDY = { breite: 760, hoehe: 480 };
 const DICHTE_AM_HANDY = 0.65;
 /** Viertelstunden je Sekunde beim Abspielen */
 const TEMPO = 6;
-/** Messwerte hinken etwa eine Stunde hinterher; ab drei Stunden steht ihr Alter dabei */
-const RUECKSTAND_AB = 3;
+const UHR_MS = 5_000;
 
 const merke = (name: string, wert: string) => {
   try {
@@ -50,6 +50,7 @@ class Zustand {
   ); // prettier-ignore
   readonly daten = new Daten(() => this.ebenen);
 
+  private uhr = $state(Date.now());
   /** Stelle im Zeitraster; beim Abspielen auch zwischen zwei Viertelstunden */
   zeit = $state(0);
   spielt = $state(false);
@@ -81,18 +82,17 @@ class Zustand {
   handy = $derived(this.breite < HANDY.breite || this.hoehe < HANDY.hoehe);
   /** Anteil der gezeichneten Windräder, Teilchen und Ortsnamen */
   dichte = $derived(this.handy ? DICHTE_AM_HANDY : 1);
-  strom = $derived(this.daten.strom);
+  private uhrViertel = $derived(Math.floor(this.uhr / VIERTEL) * VIERTEL);
+  strom = $derived(this.daten.strom && mitUhr(this.daten.strom, this.uhrViertel));
   jetzt = $derived(this.strom?.jetzt ?? 0);
   ms = $derived(this.strom ? zeitpunkt(this.strom, this.zeit) : Date.now());
   viertel = $derived(Math.round(this.zeit));
   stand = $derived(this.strom && standZu(this.strom, this.viertel));
-  /** volle Stunden, die die letzte Messung zurückliegt; 0, solange die Quelle so schnell liefert wie üblich */
-  rueckstand = $derived.by(() => {
-    if (!this.strom || this.viertel !== this.jetzt) return 0;
-    const stunden = Math.floor((Date.now() - zeitpunkt(this.strom, this.jetzt)) / 3_600_000);
-    return stunden >= RUECKSTAND_AB ? stunden : 0;
-  });
-  guenstig = $derived(this.strom && guenstigstes(this.strom, this.aktuelleStelle));
+  /** steht auf der aktuellen Uhrzeit */
+  aufJetzt = $derived(!this.strom || (!this.spielt && this.viertel === this.jetzt));
+  /** Was die Uhr zeigt: auf jetzt die Minute, sonst die gewählte Viertelstunde */
+  anzeige = $derived(this.aufJetzt ? this.uhr : this.ms);
+  guenstig = $derived(this.strom && guenstigstes(this.strom, this.jetzt));
 
   constructor() {
     matchMedia("(prefers-color-scheme: light)").addEventListener("change", (e) => (this.systemHell = e.matches));
@@ -101,13 +101,11 @@ class Zustand {
       this.hoehe = innerHeight;
       this.bildpunkte = bildpunktdichte();
     });
+    const stelle = () => (this.uhr = Date.now());
+    setInterval(stelle, UHR_MS);
+    document.addEventListener("visibilitychange", stelle);
     addEventListener("popstate", () => this.ausAdresse());
     this.ausAdresse();
-  }
-
-  /** Viertelstunde der Uhr. Die Messwerte hinken etwa eine Stunde hinterher, Vergangenes ist kein günstiges Fenster mehr. */
-  private get aktuelleStelle(): number {
-    return this.strom ? Math.max(this.strom.jetzt, Math.floor((Date.now() - this.strom.t0) / 900_000)) : 0;
   }
 
   /* --- Ebenen --- */
@@ -123,20 +121,20 @@ class Zustand {
 
   /* --- Zeit --- */
   setzeZeit(i: number): void {
-    this.zeit = klemme(i, 0, (this.strom?.n ?? 1) - 1);
+    this.zeit = klemme(i, this.strom?.ab ?? 0, (this.strom?.n ?? 1) - 1);
   }
   springe(i: number): void {
     this.halte();
     this.setzeZeit(i);
   }
-  /** Neue Daten verschieben das Raster. Wer auf jetzt stand, bleibt auf jetzt; sonst bleibt der Zeitpunkt. */
+  /** Neue Daten und die laufende Uhr verschieben das Raster. Wer auf jetzt stand, bleibt auf jetzt; sonst bleibt der Zeitpunkt. */
   ordneZeit(vorher: { ms: number; aufJetzt: boolean } | null): void {
     if (!this.strom) return;
-    this.setzeZeit(!vorher || vorher.aufJetzt ? this.strom.jetzt : (vorher.ms - this.strom.t0) / 900_000);
+    this.setzeZeit(!vorher || vorher.aufJetzt ? this.strom.jetzt : (vorher.ms - this.strom.t0) / VIERTEL);
   }
   spiele(): void {
     if (!this.strom) return;
-    if (this.zeit >= this.strom.n - 2) this.setzeZeit(0);
+    if (this.zeit >= this.strom.n - 2) this.setzeZeit(this.strom.ab);
     this.spielt = true;
     let vorher = performance.now();
     const schritt = (t: number) => {

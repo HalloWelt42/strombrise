@@ -18,8 +18,8 @@
   >
     <Symbol code={zustand.spielt ? "f04c" : "f04b"} />
   </button>
-  <div class="stand"><b id="uhr">{uhrzeit(zustand.ms)}</b><span id="tag">{datum(zustand.ms)}</span></div>
-  <button type="button" class="taste" id="jetzt" disabled={Math.abs(zustand.zeit - zustand.jetzt) < 1} onclick={() => zustand.springe(zustand.jetzt)}>
+  <div class="stand"><b id="uhr">{uhrzeit(zustand.anzeige)}</b><span id="tag">{datum(zustand.anzeige)}</span></div>
+  <button type="button" class="taste" id="jetzt" disabled={zustand.aufJetzt} onclick={() => zustand.springe(zustand.jetzt)}>
     Jetzt
   </button>
 </div>

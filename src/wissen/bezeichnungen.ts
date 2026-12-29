@@ -1,6 +1,6 @@
 /** Namen und Symbole, die an mehreren Stellen der Oberfläche stehen. Symbole sind Zeichen aus Font Awesome Free. */
 import type { Bauart, Ebene, Flaeche } from "../typen";
-import type { Mixart } from "../rechnung/strom";
+import type { Mixart, Satz } from "../rechnung/strom";
 
 export const MIX: Record<Mixart, { name: string; symbol: string }> = {
   wind: { name: "Wind", symbol: "f863" },
@@ -9,6 +9,18 @@ export const MIX: Record<Mixart, { name: string; symbol: string }> = {
   gas: { name: "Gas und Sonstige", symbol: "f06d" },
   kohle: { name: "Kohle", symbol: "f275" },
   rest: { name: "Übrige", symbol: "f0e7" },
+};
+
+/** Datensätze mit eigenem Alter, in der Reihenfolge der Anzeige */
+export const SAETZE: Record<Satz, { name: string; symbol: string; farbe: string }> = {
+  wind: { ...MIX.wind, farbe: "var(--k-wind)" },
+  solar: { ...MIX.solar, farbe: "var(--k-solar)" },
+  bio: { ...MIX.bio, farbe: "var(--k-bio)" },
+  gas: { ...MIX.gas, farbe: "var(--k-gas)" },
+  kohle: { ...MIX.kohle, farbe: "var(--k-kohle)" },
+  last: { name: "Verbrauch", symbol: "f1e6", farbe: "var(--text)" },
+  handel: { name: "Handel", symbol: "f362", farbe: "var(--raus)" },
+  preis: { name: "Börsenpreis", symbol: "f153", farbe: "var(--preis)" },
 };
 
 export const BAUARTEN: Record<Bauart, string> = {

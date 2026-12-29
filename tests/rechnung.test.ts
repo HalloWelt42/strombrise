@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { breite, kart, laenge, radarzelle } from "../src/rechnung/projektion";
 import { regenAus, regenZu, umrechnen, BREITE, HOEHE } from "../src/rechnung/radarbild";
-import { erzeugtBis, guenstigstes, handelMit, handelsstelle, saldo, schaetze, standZu, zuletzt } from "../src/rechnung/strom";
+import {
+  erzeugtBis,
+  guenstigstes,
+  handelMit,
+  handelsstelle,
+  mitUhr,
+  saldo,
+  schaetze,
+  standZu,
+  veraltet,
+  alterJeSatz,
+} from "../src/rechnung/strom";
 import { baueGitter, fuegeZusammen, LAT, LON, type Ortswetter } from "../src/rechnung/wettergitter";
 import { Wetterfeld } from "../src/rechnung/wetterfeld";
 import { de } from "../src/rechnung/zahlen";
@@ -18,7 +29,7 @@ function strom(n: number, jetzt: number, werte: Partial<Record<Reihenname, Reihe
   const leer = () => new Array<number | null>(n).fill(null);
   const reihen = Object.fromEntries(REIHEN.map((r) => [r, werte[r] ?? leer()])) as Record<Reihenname, Reihe>;
   const handel = Object.fromEntries(NACHBARN.map((l) => [l, new Array(n).fill(1)])) as Record<Nachbar, Reihe>;
-  return { t0: T0, n, jetzt, reihen, handel, zonen: {} };
+  return { t0: T0, n, ab: 0, jetzt, reihen, handel, zonen: {} };
 }
 
 /** Alle Reihen bekannt und null; einzelne überschreibt der Test */
@@ -66,14 +77,20 @@ describe("Strom", () => {
   it("addiert Reihen und lässt nur echte Lücken", () => {
     const a = new Map([[T0, 10], [T0 + VIERTEL, 20]]); // prettier-ignore
     const b = new Map([[T0, 5]]);
-    expect(addiere([a, b], T0, 3, 1)).toEqual([15, 20, null]);
+    expect(addiere([a, b], T0, 3, 1)).toEqual([15, null, null]); // b ist noch nicht so weit
+    expect(addiere([a, new Map([[T0 + VIERTEL, 5]])], T0, 3, 1)).toEqual([10, 25, null]);
+    expect(addiere([a, new Map()], T0, 3, 1)).toEqual([10, 20, null]);
   });
-  it("legt das Raster 24 Stunden vor die letzte Messung", () => {
+  it("richtet das Raster nach der Uhr, nicht nach der letzten Messung", () => {
     const roh = new Map(Array.from({ length: 6000 }, (_, f) => [f, new Map([[T0, 1000]])]));
-    const s = raster(roh, new Map([[T0 + 20 * STUNDE, 50]]));
-    expect(s.jetzt).toBe(96);
-    expect(s.n).toBe(96 + 80 + 1);
-    expect(s.reihen.last[96]).toBeCloseTo(4);
+    const s = raster(roh, new Map([[T0 + 50 * STUNDE, 50]]), T0 + 30 * STUNDE + 60_000);
+    expect(s.t0 + s.jetzt * VIERTEL).toBe(T0 + 30 * STUNDE);
+    expect(s.jetzt - s.ab).toBe(96);
+    expect(s.n).toBe(s.jetzt + 80 + 1);
+    const stand = standZu(s, s.jetzt);
+    expect(stand.last).toBeCloseTo(4); // älter als die Anzeige, trotzdem da
+    expect(stand.alter.last).toBe(120);
+    expect(alterJeSatz(s).handel).toBe(120);
     expect(s.reihen.preis[s.n - 1]).toBeCloseTo(5);
   });
   it("rechnet Mix, Anteil und CO2", () => {
@@ -87,9 +104,13 @@ describe("Strom", () => {
     expect(s.mess).toBe(false);
     expect(s.mix).toEqual({ wind: 10, solar: 2, rest: 8 });
   });
-  it("trägt den letzten Wert nur kurz weiter", () => {
-    expect(zuletzt([7, null, null], 2)).toBe(7);
-    expect(zuletzt([7, null, null, null, null, null], 5)).toBeNull();
+  it("lässt die Uhr weiterlaufen, ohne neu zu laden", () => {
+    const s = strom(8, 2, {});
+    expect(mitUhr(s, T0 + 5 * VIERTEL + 1).jetzt).toBe(5);
+    expect(mitUhr(s, T0 + 50 * VIERTEL).jetzt).toBe(7);
+  });
+  it("nennt einen Messwert ab drei Stunden veraltet", () => {
+    expect([null, 0, 11, 12].map(veraltet)).toEqual([false, false, false, true]);
   });
   it("findet das günstigste Fenster, auch bei negativen Preisen", () => {
     const preis = Array.from({ length: 40 }, (_, i) => (i >= 20 && i < 32 ? -1 : 8));
@@ -101,29 +122,27 @@ describe("Strom", () => {
     s.handel.FR[4] = null;
     expect(handelsstelle(s, 4)).toBe(3);
   });
-  it("zeigt fehlende Messwerte als Lücke und rechnet nicht mit ihnen", () => {
+  it("zeigt den letzten Messwert mit seinem Alter und summiert nur zum selben Zeitpunkt", () => {
     const n = 8;
-    const s = standZu(
-      strom(n, 7, { ...nullen(n), kohle: Array(n).fill(4), last: Array(n).fill(42), solar: [1, ...Array(n - 1).fill(null)] }),
-      7,
-    );
-    expect(s.mix.solar).toBeNull();
-    expect(s.mix.kohle).toBe(4);
-    expect(s.last).toBe(42);
-    expect([s.summe, s.erneuerbar, s.co2]).toEqual([null, null, null]);
+    const s = standZu(strom(n, 7, { ...nullen(n), kohle: [3, ...Array(n - 1).fill(4)], solar: [1, ...Array(n - 1).fill(null)] }), 7);
+    expect([s.mix.solar, s.alter.solar]).toEqual([1, 7]);
+    expect([s.mix.kohle, s.alter.kohle]).toEqual([4, 0]);
+    expect([s.summe, s.erneuerbar, s.alter.summe]).toEqual([4, 0.25, 7]);
+    const ohne = standZu(strom(n, 7, { ...nullen(n), solar: Array(n).fill(null) }), 7);
+    expect([ohne.mix.solar, ohne.summe, ohne.erneuerbar, ohne.co2]).toEqual([null, null, null, null]);
   });
   it("lässt ein Land ohne Daten nicht alle anderen aufhalten", () => {
     const s = strom(12, 11, {});
     s.handel.FR = Array.from({ length: 12 }, (_, i) => i);
     s.handel.NL = [5, ...new Array(11).fill(null)];
     expect(handelMit(s, "FR", 11)).toBe(11);
-    expect(handelMit(s, "NL", 11)).toBeNull();
-    expect(saldo(s, 11)).toBeNull();
+    expect(handelMit(s, "NL", 11)).toBe(5);
+    expect(saldo(s, 11)).toEqual({ wert: 14, alter: 11 });
   });
   it("findet die letzte vollständige Messung", () => {
     const n = 12;
     const s = strom(n, 11, { ...nullen(n), solar: [0, 0, ...Array(n - 2).fill(null)] });
-    expect(erzeugtBis(s)).toBe(5); // eine Stunde gilt der letzte Wert weiter
+    expect(erzeugtBis(s)).toBe(1);
     s.reihen.windsee = Array(n).fill(null);
     expect(erzeugtBis(s)).toBe(-1);
   });
