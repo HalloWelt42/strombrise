@@ -34,10 +34,11 @@ async function lauf<T>(art: IDBTransactionMode, tun: (lager: IDBObjectStore) => 
   });
 }
 
-/** Nimmt den Vorrat, solange er jung genug ist. Schlägt der Abruf fehl, hilft auch ein älterer Stand. */
-export async function gemerkt<T>(schluessel: string, hoechstalterMs: number, holen: () => Promise<T>): Promise<T> {
+/** Nimmt den Vorrat, solange er jung genug ist; wie alt er sein darf, kann vom Inhalt abhängen. Schlägt der Abruf fehl, hilft auch ein älterer Stand. */
+export async function gemerkt<T>(schluessel: string, hoechstalterMs: number | ((wert: T) => number), holen: () => Promise<T>): Promise<T> {
   const alt = await lauf<Eintrag<T> | undefined>("readonly", (l) => l.get(schluessel));
-  if (alt && Date.now() - alt.stand < hoechstalterMs) return alt.wert;
+  const grenze = alt && typeof hoechstalterMs === "function" ? hoechstalterMs(alt.wert) : (hoechstalterMs as number);
+  if (alt && Date.now() - alt.stand < grenze) return alt.wert;
   try {
     const wert = await holen();
     void lauf("readwrite", (l) => l.put({ stand: Date.now(), wert } satisfies Eintrag<T>, schluessel));

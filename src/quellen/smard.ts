@@ -2,7 +2,7 @@
 import { Abruffehler, holeJson } from "../abruf";
 import { gemerkt } from "../bestand";
 import { seitRunde } from "../rechnung/takt";
-import { VIERTEL, TAG } from "../rechnung/zeit";
+import { STUNDE, TAG, VIERTEL } from "../rechnung/zeit";
 import { NACHBARN, REGELZONEN, type Nachbar, type Regelzone, type Reihe, type Reihenname, type Strom } from "../typen";
 
 const BASIS = "https://www.smard.de/app/chart_data";
@@ -66,9 +66,17 @@ const wochen = () =>
     (await holeJson<{ timestamps: number[] }>(`${BASIS}/${PREIS}/${PREISGEBIET}/index_quarterhour.json`)).timestamps.slice(-4),
   );
 
+/** Zur Zeitumstellung ist eine Woche eine Stunde kürzer */
+const WOCHENENDE_AB = WOCHE - 2 * STUNDE;
+/** Nur eine Woche mit Werten bis zum Schluss bleibt einen Tag im Vorrat. Bei Ausfällen reicht SMARD Werte nach, auch für die Vorwoche. */
+export function wochenalter(reihe: Rohreihe, beginn: number): number {
+  const letzter = reihe.at(-1);
+  return letzter && letzter[1] !== null && letzter[0] >= beginn + WOCHENENDE_AB ? TAG : seitRunde();
+}
+
 function woche(filter: number, gebiet: string, beginn: number): Promise<Rohreihe> {
-  const vorbei = beginn + WOCHE + TAG < Date.now();
-  return gemerkt(`smard/${filter}/${gebiet}/${beginn}`, vorbei ? TAG : seitRunde(), async () => {
+  const hoechstalter = (r: Rohreihe) => wochenalter(r, beginn);
+  return gemerkt(`smard/${filter}/${gebiet}/${beginn}`, hoechstalter, async () => {
     try {
       return (await holeJson<{ series: Rohreihe }>(`${BASIS}/${filter}/${gebiet}/${filter}_${gebiet}_quarterhour_${beginn}.json`)).series;
     } catch (f) {

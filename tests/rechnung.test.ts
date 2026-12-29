@@ -16,8 +16,8 @@ import {
 import { baueGitter, fuegeZusammen, LAT, LON, type Ortswetter } from "../src/rechnung/wettergitter";
 import { Wetterfeld } from "../src/rechnung/wetterfeld";
 import { de } from "../src/rechnung/zahlen";
-import { STUNDE, VIERTEL } from "../src/rechnung/zeit";
-import { addiere, raster } from "../src/quellen/smard";
+import { STUNDE, TAG, VIERTEL } from "../src/rechnung/zeit";
+import { addiere, raster, wochenalter } from "../src/quellen/smard";
 import { radarzeiten } from "../src/quellen/radar";
 import { MINDESTALTER_MS, wolkenzeiten } from "../src/quellen/satellit";
 import { abRunde, DICHT_MS, seitRunde } from "../src/rechnung/takt";
@@ -92,6 +92,12 @@ describe("Strom", () => {
     expect(stand.alter.last).toBe(120);
     expect(alterJeSatz(s).handel).toBe(120);
     expect(s.reihen.preis[s.n - 1]).toBeCloseTo(5);
+  });
+  it("hebt nur vollständige Wochen einen Tag lang auf", () => {
+    const ende = T0 + 7 * TAG - VIERTEL;
+    expect(wochenalter([[ende, 5]], T0)).toBe(TAG);
+    for (const luecke of [[], [[ende, null]], [[T0, 5]]] as [number, number | null][][])
+      expect(wochenalter(luecke, T0)).toBeLessThan(VIERTEL);
   });
   it("rechnet Mix, Anteil und CO2", () => {
     const s = standZu(strom(4, 3, { ...nullen(4), windland: [10, 10, 10, 10], solar: [0, 0, 0, 0], bio: [5, 5, 5, null], kohle: [5, 5, 5, 5], braun: [5, 5, 5, 5], gas: [0, 0, 0, 0] }), 3); // prettier-ignore
